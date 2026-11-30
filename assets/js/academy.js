@@ -7,7 +7,7 @@
   const MODULES = [
     {
       id: "ai01", no: 1, code: "AI 01", title: "Signals to Neurons", sub: "Deep learning foundations: neural networks, CNNs, encoder–decoders & sequence models",
-      intro: "The deep learning toolkit, built from the ground up: training neural networks, convolution and CNNs, encoder–decoder models, segmentation and detection, sequence models and attention. Labs use image, signal and sensor data, and the wave ends with a team mini-project.",
+      intro: "The deep learning toolkit, built from the ground up: training neural networks, convolution and CNNs, encoder–decoder models, segmentation and detection, sequence models and attention. Labs use image, signal and sensor data, and the cohort ends with a team mini-project.",
       facts: [["8 classes", "2 h each · 16 h"], ["Sun & Wed", "6–8 pm"], ["13 Dec – 6 Jan", "2026–27"], ["60 seats", "per cohort"]],
       fees: [["MIST students", "2,500 ৳"], ["Others", "3,000 ৳"]],
       prereq: "Python programming, and basic linear algebra (vectors, matrices), calculus (derivatives) and probability.",
@@ -26,7 +26,7 @@
         ["Sun 27 Dec", "Segmentation & Detection", ["Classification vs detection vs semantic and instance segmentation", "U-Net segmentation; Dice and BCE losses; IoU and Dice metrics", "Object detection overview and the YOLO family"], "Train a U-Net on a small medical or remote-sensing dataset and report IoU and Dice."],
         ["Wed 30 Dec", "Sequence Models: RNN, LSTM, BiLSTM", ["Text, time series and signals; RNNs and vanishing gradients", "LSTM, GRU, BiLSTM; seq2seq encoder–decoder", "CNN-LSTM hybrids for signals"], "Train an LSTM on sensor-based activity recognition or text sentiment. Mini-project teams formed."],
         ["Sun 3 Jan", "Attention", ["Why plain seq2seq struggles with long inputs", "Bahdanau and Luong attention; query, key and value; self-attention", "Attention maps; a preview of the Transformer"], "Add attention to a seq2seq / LSTM model and visualize the attention weights."],
-        ["Wed 6 Jan", "Mini-project Presentations & Wrap-up", ["Team presentations and demos", "Wave wrap-up", "A preview of Wave 2"], ""],
+        ["Wed 6 Jan", "Mini-project Presentations & Wrap-up", ["Team presentations and demos", "Cohort wrap-up", "A preview of Cohort 2"], ""],
       ],
       eval: [["Lab notebooks (best 3 of 4)", 30], ["Online quizzes ×2", 20], ["Mini-project: code + 2-page report (team)", 30], ["Mini-project presentation", 20]],
       evalNote: "Wed 16 Dec (Victory Day) is a holiday, so Class 2 is on Sat 19 Dec.",
@@ -34,10 +34,10 @@
     },
     {
       id: "aai02", no: 2, code: "AAI 02", title: "Attention & Beyond", sub: "Advanced AI: Transformers, generative AI & LLMs",
-      intro: "From attention to the models behind today's AI: Transformers, BERT and GPT, large language models, efficient fine-tuning, diffusion, vision foundation models, and LLM agents. Every class pairs theory with a hands-on Colab lab, and the wave ends with a research proposal and a paper-style project.",
+      intro: "From attention to the models behind today's AI: Transformers, BERT and GPT, large language models, efficient fine-tuning, diffusion, vision foundation models, and LLM agents. Every class pairs theory with a hands-on Colab lab, and the cohort ends with a research proposal and a paper-style project.",
       facts: [["8 classes", "2 h each · 16 h"], ["Sun & Wed", "6–8 pm"], ["10 Jan – 3 Feb", "2027"], ["30 seats", "per cohort"]],
       fees: [["MIST students", "3,000 ৳"], ["Others", "3,500 ৳"]],
-      prereq: "Wave 1 (Signals to Neurons), or equivalent experience: you can train a CNN or LSTM in PyTorch and understand attention.",
+      prereq: "Cohort 1 (Signals to Neurons), or equivalent experience: you can train a CNN or LSTM in PyTorch and understand attention.",
       outcomes: [
         "Explain the Transformer and how encoder-only, decoder-only and encoder–decoder models differ.",
         "Fine-tune pretrained Transformers and LLMs, including parameter-efficient fine-tuning (LoRA / QLoRA).",
@@ -56,12 +56,12 @@
         ["Wed 3 Feb", "Project Presentations & Research Directions", ["Final project presentations", "Turning a project into a paper: gap, baselines, ablations, reproducibility", "Responsible AI: bias, privacy, licences, disclosing AI use"], ""],
       ],
       eval: [["Lab notebooks (best 3 of 4)", 25], ["Online quizzes ×2", 15], ["Research proposal (2–3 pages)", 20], ["Final project: code + 4-page IEEE-format report", 25], ["Final presentation", 15]],
-      evalNote: "An approved research proposal is your entry ticket to Wave 3.",
+      evalNote: "An approved research proposal is your entry ticket to Cohort 3.",
       tools: "Python, PyTorch, Hugging Face (transformers, peft, diffusers), Google Colab / Kaggle notebooks.",
     },
     {
       id: "project", no: 3, code: "M 03", title: "Paper Studio", sub: "Research project: from proposal to submitted paper",
-      intro: "Turn your Wave 2 proposal into a paper. Teams of 1–3 students meet a mentor once a week and work through fixed milestones, from literature review to submission. Papers carry the MIST affiliation.",
+      intro: "Turn your Cohort 2 proposal into a paper. Teams of 1–3 students meet a mentor once a week and work through fixed milestones, from literature review to submission. Papers carry the MIST affiliation.",
       facts: [["Weekly", "mentor consultation"], ["1–3", "students per team"], ["From 7 Feb", "2027"], ["2 tracks", "conference · journal"]],
       tracks: [
         { name: "Conference track", fee: "5,000 ৳", length: "1 month", steps: [["Week 1", "Problem statement, related work, dataset ready"], ["Week 2", "Baseline reproduced, with results"], ["Week 3", "Proposed method, experiments, ablations"], ["Week 4", "Paper in the IEEE conference template, internal review, submission"]] },
@@ -82,7 +82,7 @@
   const evalTable = m => `<table class="acad-table"><tbody>${m.eval.map(([c, v]) => `<tr><td>${esc(c)}</td><td>${v}</td></tr>`).join("")}<tr class="total"><td>Total</td><td>100</td></tr></tbody></table>${m.evalNote ? `<p class="acad-small">${esc(m.evalNote)}</p>` : ""}`;
 
   const block = (m, n) => {
-    const head = `<div class="sec-head reveal"><span class="num">${String(m.no).padStart(2, "0")}</span><h2>Wave ${m.no}: <em>${esc(m.title)}</em></h2></div>
+    const head = `<div class="sec-head reveal"><span class="num">${String(m.no).padStart(2, "0")}</span><h2>Cohort ${m.no}: <em>${esc(m.title)}</em></h2></div>
       <p class="acad-sub reveal"><span class="acad-code">${esc(m.code)}</span>${esc(m.sub)}</p>
       <p class="lede acad-intro reveal">${esc(m.intro)}</p>
       <div class="reveal">${facts(m.facts)}</div>`;
@@ -92,7 +92,7 @@
           <span class="label">${esc(t.length)}</span><h3>${esc(t.name)}</h3><p class="acad-fee">${esc(t.fee)}</p>
           <ol>${t.steps.map(([w, s]) => `<li><b>${esc(w)}</b>${esc(s)}</li>`).join("")}</ol></div>`).join("")}</div>
         <div class="cols reveal acad-cols">
-          <div><h3>You finish with</h3>${list(m.deliver)}<p class="acad-small">Entry: an approved Wave 2 research proposal.</p></div>
+          <div><h3>You finish with</h3>${list(m.deliver)}<p class="acad-small">Entry: an approved Cohort 2 research proposal.</p></div>
           <div><h3>Good to know</h3><p class="acad-small">${esc(m.note)}</p></div>
         </div></section>`;
     }
@@ -113,7 +113,7 @@
   window.INSIA_ACADEMY = {
     render(el, jumpEl) {
       el.innerHTML = MODULES.map((m, i) => block(m, i + 1)).join("");
-      if (jumpEl) jumpEl.innerHTML = MODULES.map(m => `<a href="#${m.id}"><span>W${m.no}</span>${esc(m.title)}</a>`).join("") + `<a href="#path"><span>→</span>Certificates</a>`;
+      if (jumpEl) jumpEl.innerHTML = MODULES.map(m => `<a href="#${m.id}"><span>C${m.no}</span>${esc(m.title)}</a>`).join("") + `<a href="#path"><span>→</span>Certificates</a>`;
     },
   };
 })();

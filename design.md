@@ -223,6 +223,7 @@ CNAME                                 www.insia-lab.com
 | 86 | | **Owner: INSIA Academy page, demo, Modules 2–4.** New `academy.html` + `assets/js/academy.js` + CSS v18, nav link "Academy" (§6p). `Course AAI/` kept out of git. Cache v=55. |
 | 87 | | **Owner: add Module 1, remove Research Methods.** Academy page now shows Module 1 (AI 01, 13 Dec – 6 Jan, 2,500 / 3,000 ৳, 8 classes), Module 2 and Module 3; path, intro and certificate rows updated. Cache v=56. |
 | 88 | | **Owner: not a typical course; first name too common.** Stages renamed to **Waves**, each run as a small **cohort**: Wave 1 *Signals to Neurons* (was Foundations of Deep Learning), Wave 2 *Attention & Beyond* (Advanced AI), Wave 3 *Paper Studio* (Research Project). Codes AI 01 / AAI 02 kept as small tags. Cache v=57. |
+| 89 | | **Owner: "give cohort".** Waves renamed to **Cohorts**: Cohort 1 Signals to Neurons, Cohort 2 Attention & Beyond, Cohort 3 Paper Studio; jump links C1–C3. Cache v=58. |
 
 ---
 
@@ -456,7 +457,7 @@ Verified: dark/blue and light/gold desktop renders, 375 px (no overflow), picker
 
 ## 6p. INSIA Academy course page (2026-11-30)
 
-**Request:** a separate page named INSIA Academy, a demo course page for students, Modules 2, 3 and 4 only for now. **Update (step 87):** owner asked to add Module 1 and remove Module 4 (Research Methods), so the page now shows Modules 1, 2 and 3. **Update (step 88):** modules are now called Waves (cohort-based), named Signals to Neurons, Attention & Beyond and Paper Studio. A student inquiry form ("pulse check") comes later.
+**Request:** a separate page named INSIA Academy, a demo course page for students, Modules 2, 3 and 4 only for now. **Update (step 87):** owner asked to add Module 1 and remove Module 4 (Research Methods), so the page now shows Modules 1, 2 and 3. **Update (steps 88–89):** modules are now called Cohorts (briefly Waves), named Signals to Neurons, Attention & Beyond and Paper Studio. A student inquiry form ("pulse check") comes later.
 
 - **Page:** `academy.html`, nav label "Academy" (between Publications and Contact). Content is a student-facing version of `Course AAI/course-outline.md`. That folder holds internal planning notes, so it is in `.gitignore` and never published.
 - **Data and renderer:** `assets/js/academy.js` (`MODULES` array). Edit dates, fees, classes or marks there. It renders before `main.js` so the reveal animation picks the content up.
