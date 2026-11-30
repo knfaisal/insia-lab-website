@@ -6,6 +6,33 @@
 
   const MODULES = [
     {
+      id: "ai01", no: 1, code: "AI 01", title: "Foundations of Deep Learning", sub: "Neural networks, CNNs, encoder–decoders & sequence models",
+      intro: "The deep learning toolkit, built from the ground up: training neural networks, convolution and CNNs, encoder–decoder models, segmentation and detection, sequence models and attention. Labs use image, signal and sensor data, and the module ends with a team mini-project.",
+      facts: [["8 classes", "2 h each · 16 h"], ["Sun & Wed", "6–8 pm"], ["13 Dec – 6 Jan", "2026–27"], ["60 seats", "per batch"]],
+      fees: [["MIST students", "2,500 ৳"], ["Others", "3,000 ৳"]],
+      prereq: "Python programming, and basic linear algebra (vectors, matrices), calculus (derivatives) and probability.",
+      outcomes: [
+        "Explain core ML and deep learning concepts (loss, optimization, generalization) and choose suitable evaluation metrics.",
+        "Implement and train MLPs and CNNs in PyTorch, including transfer learning.",
+        "Apply encoder–decoder models (autoencoder, U-Net) to denoising and segmentation.",
+        "Model sequential and signal data with RNN / LSTM and attention.",
+        "Build, evaluate and present a small end-to-end deep learning project.",
+      ],
+      classes: [
+        ["Sun 13 Dec", "From ML to Deep Learning", ["AI vs ML vs DL; the recipe: data → model → loss → optimizer", "Regression vs classification; gradient descent; overfitting and bias–variance", "Train / validation / test splits; accuracy, precision, recall, F1"], "Set up Colab and PyTorch, and code logistic regression with gradient descent from scratch."],
+        ["Sat 19 Dec", "Neural Networks & Training", ["Perceptron → MLP; activation functions; backpropagation", "Loss functions (MSE, cross-entropy); SGD, momentum, Adam", "Regularization: weight decay, dropout, batch norm, early stopping"], "Train an MLP with a PyTorch training loop and plot the learning curves."],
+        ["Sun 20 Dec", "Convolution & CNNs", ["Convolution from signal processing to 1D and 2D conv layers", "Kernels, stride, padding, pooling; LeNet → VGG → ResNet", "Transfer learning, fine-tuning and data augmentation"], "Fine-tune a pretrained ResNet, then train a 1D CNN on ECG or vibration signals."],
+        ["Wed 23 Dec", "Encoder–Decoder Models", ["Autoencoders (undercomplete, denoising) and latent space", "Upsampling, transposed convolution and the U-Net", "A short intro to VAEs"], "Build a denoising autoencoder for noisy images or signals."],
+        ["Sun 27 Dec", "Segmentation & Detection", ["Classification vs detection vs semantic and instance segmentation", "U-Net segmentation; Dice and BCE losses; IoU and Dice metrics", "Object detection overview and the YOLO family"], "Train a U-Net on a small medical or remote-sensing dataset and report IoU and Dice."],
+        ["Wed 30 Dec", "Sequence Models: RNN, LSTM, BiLSTM", ["Text, time series and signals; RNNs and vanishing gradients", "LSTM, GRU, BiLSTM; seq2seq encoder–decoder", "CNN-LSTM hybrids for signals"], "Train an LSTM on sensor-based activity recognition or text sentiment. Mini-project teams formed."],
+        ["Sun 3 Jan", "Attention", ["Why plain seq2seq struggles with long inputs", "Bahdanau and Luong attention; query, key and value; self-attention", "Attention maps; a preview of the Transformer"], "Add attention to a seq2seq / LSTM model and visualize the attention weights."],
+        ["Wed 6 Jan", "Mini-project Presentations & Wrap-up", ["Team presentations and demos", "Course wrap-up", "A preview of Module 2"], ""],
+      ],
+      eval: [["Lab notebooks (best 3 of 4)", 30], ["Online quizzes ×2", 20], ["Mini-project: code + 2-page report (team)", 30], ["Mini-project presentation", 20]],
+      evalNote: "Wed 16 Dec (Victory Day) is a holiday, so Class 2 is on Sat 19 Dec.",
+      tools: "Python, NumPy, pandas, scikit-learn, PyTorch, Google Colab / Kaggle notebooks.",
+    },
+    {
       id: "aai02", no: 2, code: "AAI 02", title: "Advanced AI", sub: "Transformers, Generative AI & LLMs",
       intro: "From attention to the models behind today's AI: Transformers, BERT and GPT, large language models, efficient fine-tuning, diffusion, vision foundation models, and LLM agents. Every class pairs theory with a hands-on Colab lab, and the module ends with a research proposal and a paper-style project.",
       facts: [["8 classes", "2 h each · 16 h"], ["Sun & Wed", "6–8 pm"], ["10 Jan – 3 Feb", "2027"], ["30 seats", "per batch"]],
@@ -43,31 +70,6 @@
       deliver: ["The manuscript", "A code repository", "A reproducibility checklist"],
       note: "We guide you toward submission to good conferences and Q1/Q2 journals. Acceptance is decided by the venue's peer review and cannot be guaranteed. Consultations may move online or to daytime during Ramadan.",
     },
-    {
-      id: "methods", no: 4, code: "M 04", title: "Research Methods", sub: "How to plan, write and publish research",
-      intro: "A theory course with a weekly workshop on your own project: literature review, writing tools, datasets and journals, designing a novel method, experiments, writing and peer review, ethics, and building a research profile. Open to everyone starting research, including M.Sc students. Optional for Module 3 students.",
-      facts: [["8 classes", "2 h each · 16 h"], ["Sun & Wed", "6–8 pm · in person"], ["21 Mar – 18 Apr", "2027"], ["Fee", "to be announced"]],
-      prereq: "None. A project idea helps; your AAI 02 research proposal works well.",
-      outcomes: [
-        "Turn a topic into a research question, run a systematic literature search and identify a research gap.",
-        "Choose suitable datasets and publication venues, and spot predatory or hijacked journals.",
-        "Design a novel method with a fair evaluation: baselines, ablations and statistics.",
-        "Write and format a paper in LaTeX or Word and take it through submission and peer review.",
-        "Apply publication ethics and research integrity, and work well in research collaborations.",
-      ],
-      classes: [
-        ["Sun 21 Mar", "The Research Process & Literature Review", ["Research contributions and paper types; from topic to research question", "Searching Scholar, IEEE Xplore, Scopus, arXiv; citation chaining", "Reading papers efficiently; the literature matrix; Zotero and Mendeley"], "Build a Zotero library and a literature matrix of 10 papers on your topic."],
-        ["Wed 24 Mar", "Writing Tools: LaTeX, Overleaf & Word", ["Overleaf templates (IEEE, Elsevier, Springer), equations, figures, tables", "BibTeX and citation styles; Word styles and reference plug-ins", "Vector figures; AI writing tools and disclosure rules"], "Set up an IEEE paper in Overleaf with a figure, table, equation, algorithm and bibliography."],
-        ["Sun 28 Mar", "Finding Datasets & Choosing Journals", ["Kaggle, UCI, PhysioNet, IEEE DataPort, Hugging Face; licences and data quality", "Indexing, quartiles, impact factor; journal finder tools; open access and APCs", "Spotting predatory and hijacked journals"], "Shortlist 2 datasets and 3 target venues for your project."],
-        ["Wed 31 Mar", "Designing a Novel Method", ["Kinds of novelty; from gap to hypothesis", "Moving methods across fields and modalities (e.g. image → signal)", "Prior-art checks, fair baselines, ablation plans, contribution statements"], "Write a novelty statement and 3 contributions, then let peers hunt for prior work."],
-        ["Sun 4 Apr", "Experiments, Results & Figures", ["Splits, cross-validation, subject-wise splits, repeated seeds", "Mean ± std, confidence intervals, significance tests", "Experiment tracking, reproducibility, publication-quality figures"], "Turn a raw results log into a publication-ready table and figure."],
-        ["Wed 7 Apr", "Writing the Paper, Start to Finish", ["Anatomy of a paper; the order to write it in", "Abstracts, introductions, cover letters, submission systems", "Peer review, responding to reviewers, preprints"], "Draft and swap abstracts; answer a sample reviewer comment."],
-        ["Sun 11 Apr", "Publication Ethics & Research Integrity", ["COPE guidelines; fabrication, falsification, plagiarism", "Authorship (ICMJE, CRediT), conflicts of interest, paper mills", "AI tools: what is allowed and what must be disclosed"], "Discuss 6 short scenarios and decide what is acceptable."],
-        ["Sun 18 Apr", "Networking, Collaboration & Presenting Research", ["Research profiles: ORCID, Scholar, GitHub, LinkedIn", "Writing to professors; working in a research team", "Talks, posters, and M.Sc / PhD applications"], "3-minute research pitches."],
-      ],
-      eval: [["Literature matrix + Zotero library", 20], ["Dataset and venue shortlist", 15], ["Peer review of a published paper", 15], ["Paper draft in Overleaf (IEEE template)", 35], ["Research pitch", 15]],
-      evalNote: "Wed 14 Apr (Pohela Boishakh) is a holiday, so the last class is on Sun 18 Apr. Your paper draft can become the start of your Module 3 manuscript.",
-    },
   ];
 
   const facts = f => `<div class="facts acad-facts">${f.map(([b, s]) => `<div class="fact"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("")}</div>`;
@@ -75,7 +77,7 @@
   const classes = m => m.classes.map(([date, title, topics, lab], i) => `
     <details class="course">
       <summary><span class="code">Class ${i + 1}</span><span class="acad-ct">${esc(title)}</span><span class="acad-date">${esc(date)}</span></summary>
-      <div class="body">${list(topics)}${lab ? `<p class="acad-lab"><b>${m.no === 4 ? "Workshop" : "Lab"}:</b> ${esc(lab)}</p>` : ""}</div>
+      <div class="body">${list(topics)}${lab ? `<p class="acad-lab"><b>Lab:</b> ${esc(lab)}</p>` : ""}</div>
     </details>`).join("");
   const evalTable = m => `<table class="acad-table"><tbody>${m.eval.map(([c, v]) => `<tr><td>${esc(c)}</td><td>${v}</td></tr>`).join("")}<tr class="total"><td>Total</td><td>100</td></tr></tbody></table>${m.evalNote ? `<p class="acad-small">${esc(m.evalNote)}</p>` : ""}`;
 
@@ -104,7 +106,7 @@
       <h3 class="acad-h reveal">Class by class</h3>
       <div class="reveal acad-classes">${classes(m)}</div>
       <div class="cols reveal acad-cols"><div><h3>Assessment</h3>${evalTable(m)}</div>
-        <div><h3>Each class</h3><p class="acad-small">${m.no === 4 ? "About 80 minutes of theory, then a 40-minute workshop applied to your own project." : "10 minutes of recap and questions, about an hour of theory, then a 45-minute guided lab in a Colab notebook that you finish at home. Expect 2–3 hours of self-study a week."}</p></div></div>
+        <div><h3>Each class</h3><p class="acad-small">10 minutes of recap and questions, about an hour of theory, then a 45-minute guided lab in a Colab notebook that you finish at home. Expect 2–3 hours of self-study a week.</p></div></div>
     </section>`;
   };
 

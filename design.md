@@ -221,6 +221,7 @@ CNAME                                 www.insia-lab.com
 | 84 | | **Owner: remove Rishi Sir for now.** Dr. Rishi Raj Sharma's mentor entry in `team.mentors` (`data.js`) is commented out, not deleted; remove the comment markers to restore. His bio and photo stay in place. Cache v=53. |
 | 85 | | **Owner: add Maisha Tabassum, Level 2.** Added at the end of the Level 2 row (newest) with photo (720×900 WebP crop) and LinkedIn, Scholar, ResearchGate links. Cache v=54. |
 | 86 | | **Owner: INSIA Academy page, demo, Modules 2–4.** New `academy.html` + `assets/js/academy.js` + CSS v18, nav link "Academy" (§6p). `Course AAI/` kept out of git. Cache v=55. |
+| 87 | | **Owner: add Module 1, remove Research Methods.** Academy page now shows Module 1 (AI 01, 13 Dec – 6 Jan, 2,500 / 3,000 ৳, 8 classes), Module 2 and Module 3; path, intro and certificate rows updated. Cache v=56. |
 
 ---
 
@@ -454,15 +455,15 @@ Verified: dark/blue and light/gold desktop renders, 375 px (no overflow), picker
 
 ## 6p. INSIA Academy course page (2026-11-30)
 
-**Request:** a separate page named INSIA Academy, a demo course page for students, Modules 2, 3 and 4 only for now. A student inquiry form ("pulse check") comes later.
+**Request:** a separate page named INSIA Academy, a demo course page for students, Modules 2, 3 and 4 only for now. **Update (step 87):** owner asked to add Module 1 and remove Module 4 (Research Methods), so the page now shows Modules 1, 2 and 3. A student inquiry form ("pulse check") comes later.
 
 - **Page:** `academy.html`, nav label "Academy" (between Publications and Contact). Content is a student-facing version of `Course AAI/course-outline.md`. That folder holds internal planning notes, so it is in `.gitignore` and never published.
 - **Data and renderer:** `assets/js/academy.js` (`MODULES` array). Edit dates, fees, classes or marks there. It renders before `main.js` so the reveal animation picks the content up.
 - **Layout:** page head with a dashed "Preview" note (dates and fees may change), jump links, a 3-step path (Module 2 → 3 → 4), then one section per module:
-  - Modules 2 and 4: subtitle code, intro, 4 key facts, outcomes (CO1–CO5), prerequisites, fee, class-by-class accordion with dates and the lab or workshop, assessment table, class format.
+  - Modules 1 and 2: subtitle code, intro, 4 key facts, outcomes (CO1–CO5), prerequisites, fee, class-by-class accordion with dates and the lab or workshop, assessment table, class format.
   - Module 3: two track cards (conference 5,000 ৳ / 1 month, journal 10,000 ৳ / 3 months) with milestones, deliverables, and wording that acceptance is not guaranteed.
   - Certificates and progression table, then a "Register interest" box (mailto for now; to be replaced by the inquiry form).
-- **Left out on purpose:** internal notes (whiteboard reading, open questions, TAs, exam-season flags) and Module 1. Module 4 fee shows "to be announced".
+- **Left out on purpose:** internal notes (whiteboard reading, open questions, TAs, exam-season flags), the optional Module 0 and Module 4 (Research Methods, removed at the owner's request; its data is still in `Course AAI/course-outline.md` §8).
 - **CSS:** v18 block (`.acad-*`), reuses `.facts`, `details.course`, `.dir-jump`, `.join-box`. Cache v=55.
 
 ---
