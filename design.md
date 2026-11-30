@@ -220,6 +220,7 @@ CNAME                                 www.insia-lab.com
 | 83 | | **Owner: line breaks; Sadman in accent colour.** Each " · " part of `now` renders on its own line; Sadman's description moved from `note` to `now`. |
 | 84 | | **Owner: remove Rishi Sir for now.** Dr. Rishi Raj Sharma's mentor entry in `team.mentors` (`data.js`) is commented out, not deleted; remove the comment markers to restore. His bio and photo stay in place. Cache v=53. |
 | 85 | | **Owner: add Maisha Tabassum, Level 2.** Added at the end of the Level 2 row (newest) with photo (720×900 WebP crop) and LinkedIn, Scholar, ResearchGate links. Cache v=54. |
+| 86 | | **Owner: INSIA Academy page, demo, Modules 2–4.** New `academy.html` + `assets/js/academy.js` + CSS v18, nav link "Academy" (§6p). `Course AAI/` kept out of git. Cache v=55. |
 
 ---
 
@@ -450,6 +451,21 @@ Verified: dark/blue and light/gold desktop renders, 375 px (no overflow), picker
 - **Order:** chronological within each row. Level 3 by sign-up-sheet timestamp; Level 2 by the time each photo/file was submitted (Mayesha, Rafid, Puja, Labib, Shahriar on 16 Oct; Sahiba 17 Oct; Ayesha, Jarin 20 Nov).
 - **Photos:** cropped to head and shoulders, 720×900 WebP (HEIC files converted with Windows imaging; Labib's photo taken from his .docx). A card with no `photo` shows initials.
 - **Links cleaned:** tracking parameters removed, Scholar links reduced to `?user=ID`. Skipped: Rafiul's LinkedIn (none yet) and ResearchGate ("Machine", not a link); Sahiba has Scholar only.
+
+## 6p. INSIA Academy course page (2026-11-30)
+
+**Request:** a separate page named INSIA Academy, a demo course page for students, Modules 2, 3 and 4 only for now. A student inquiry form ("pulse check") comes later.
+
+- **Page:** `academy.html`, nav label "Academy" (between Publications and Contact). Content is a student-facing version of `Course AAI/course-outline.md`. That folder holds internal planning notes, so it is in `.gitignore` and never published.
+- **Data and renderer:** `assets/js/academy.js` (`MODULES` array). Edit dates, fees, classes or marks there. It renders before `main.js` so the reveal animation picks the content up.
+- **Layout:** page head with a dashed "Preview" note (dates and fees may change), jump links, a 3-step path (Module 2 → 3 → 4), then one section per module:
+  - Modules 2 and 4: subtitle code, intro, 4 key facts, outcomes (CO1–CO5), prerequisites, fee, class-by-class accordion with dates and the lab or workshop, assessment table, class format.
+  - Module 3: two track cards (conference 5,000 ৳ / 1 month, journal 10,000 ৳ / 3 months) with milestones, deliverables, and wording that acceptance is not guaranteed.
+  - Certificates and progression table, then a "Register interest" box (mailto for now; to be replaced by the inquiry form).
+- **Left out on purpose:** internal notes (whiteboard reading, open questions, TAs, exam-season flags) and Module 1. Module 4 fee shows "to be announced".
+- **CSS:** v18 block (`.acad-*`), reuses `.facts`, `details.course`, `.dir-jump`, `.join-box`. Cache v=55.
+
+---
 
 ## 7. Go-live checklist
 

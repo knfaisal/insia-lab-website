@@ -898,3 +898,60 @@ html[data-accent="gold"] .hero-img.hero-v11 { background-image: url("../img/hero
    the "where they are now" line takes the accent colour the role line had */
 .person .person-now { color: var(--blue); font-weight: 600; margin-top: 6px; line-height: 1.45; }
 /* each " · " part of a now line goes on its own line (main.js) */
+
+/* =========================================================
+   v18 INSIA Academy course page (design.md §6p)
+   ========================================================= */
+.acad-demo { display: flex; gap: 12px; align-items: baseline; max-width: 62ch; margin: 18px 0 0; padding: 12px 16px; border: 1px dashed var(--rule); color: var(--ink-2); font-size: .95rem; }
+.acad-demo b { flex: none; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--paper); background: var(--amber); padding: 3px 8px; }
+.acad-path { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule); background: var(--card); }
+.acad-path > div { padding: 22px 24px; position: relative; display: grid; gap: 4px; }
+.acad-path > div + div { border-left: 1px solid var(--rule); }
+.acad-path > div + div::before { content: "→"; position: absolute; left: -12px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; display: grid; place-items: center; background: var(--paper); color: var(--blue); font-weight: 700; }
+.acad-path b { font-size: 1.35rem; line-height: 1.1; }
+.acad-path small { color: var(--muted); font-size: .92rem; }
+.acad-module + .acad-module { margin-top: var(--s6); }
+.acad-sub { display: flex; gap: 12px; align-items: baseline; margin: -14px 0 0; font-weight: 600; color: var(--ink-2); }
+.acad-code { font-size: .74rem; letter-spacing: .12em; font-weight: 700; color: var(--blue); border: 1px solid var(--blue); padding: 2px 7px; white-space: nowrap; }
+.acad-intro { max-width: 66ch; margin: 18px 0 var(--s3); }
+.acad-facts .fact b { font-size: clamp(1.3rem, 2.2vw, 1.7rem); line-height: 1.1; margin-bottom: 6px; color: var(--blue); }
+.acad-cols { margin-top: var(--s4); }
+.acad-cols h3, .acad-h { font-size: 1.05rem; text-transform: uppercase; letter-spacing: .1em; margin: 0 0 14px; }
+.acad-cols h3:not(:first-child) { margin-top: var(--s3); }
+.acad-h { margin-top: var(--s4); }
+.acad-list { margin: 0; padding-left: 1.1em; color: var(--ink-2); line-height: 1.55; }
+.acad-list li + li { margin-top: 6px; }
+.acad-out { list-style: none; padding: 0; counter-reset: co; }
+.acad-out li { counter-increment: co; display: grid; grid-template-columns: 44px 1fr; }
+.acad-out li::before { content: "CO" counter(co); font-weight: 700; font-size: .78rem; letter-spacing: .08em; color: var(--blue); padding-top: 3px; }
+.acad-small { color: var(--ink-2); font-size: .97rem; line-height: 1.6; max-width: 62ch; margin: 0; }
+.acad-table + .acad-small { margin-top: 12px; }
+.acad-classes { border-top: 1px solid var(--rule); }
+.acad-classes details.course summary { align-items: center; }
+.acad-classes details.course summary .code { background: var(--blue); color: var(--paper); }
+.acad-ct { flex: 1; min-width: 0; }
+.acad-date { font-weight: 600; font-size: .88rem; color: var(--muted); white-space: nowrap; }
+.acad-lab { margin: 12px 0 0; color: var(--ink-2); }
+.acad-lab b { color: var(--blue); }
+.acad-table { width: 100%; border-collapse: collapse; font-size: .97rem; }
+.acad-table td { padding: 10px 0; border-bottom: 1px solid var(--rule); vertical-align: top; color: var(--ink-2); }
+.acad-table td + td { text-align: right; font-weight: 700; color: var(--ink); padding-left: 16px; }
+.acad-table tr.total td { border-bottom: 0; border-top: 2px solid var(--ink); font-weight: 700; color: var(--ink); }
+.acad-rules td + td { text-align: left; font-weight: 400; color: var(--ink-2); }
+.acad-rules td:first-child { font-weight: 700; color: var(--ink); width: 34%; }
+.acad-tracks { margin-top: var(--s3); display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.acad-track { border: 1px solid var(--rule); background: var(--card); padding: 26px; }
+.acad-track h3 { margin: 8px 0 4px; }
+.acad-fee { font-size: 1.6rem; font-weight: 700; color: var(--blue); margin: 0 0 14px; }
+.acad-track ol { list-style: none; margin: 0; padding: 0; }
+.acad-track li { display: grid; grid-template-columns: 76px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: .97rem; }
+.acad-track li b { color: var(--ink); font-size: .85rem; letter-spacing: .04em; }
+@media (max-width: 760px) {
+  .acad-path, .acad-tracks { grid-template-columns: 1fr; }
+  .acad-path > div + div { border-left: 0; border-top: 1px solid var(--rule); }
+  .acad-path > div + div::before { content: "↓"; left: 24px; top: -12px; transform: none; }
+  .acad-classes details.course summary { flex-wrap: wrap; row-gap: 4px; }
+  .acad-date { order: 3; flex-basis: 100%; padding-left: 108px; }
+  .acad-rules td:first-child { width: 42%; }
+}
+@media (max-width: 620px) { .acad-date { padding-left: 0; } }

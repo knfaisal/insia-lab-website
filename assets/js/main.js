@@ -44,7 +44,7 @@ if (location.protocol === "http:" && /(^|\.)insia-lab\.com$/.test(location.hostn
     <rect x="41" y="386" width="305" height="563" fill="currentColor"/></svg>`;
 
   /* ---------- Header / footer ---------- */
-  const NAV = [["./", "Home"], ["research", "Research"], ["director", "Director"], ["team", "Team"], ["publications", "Publications"], ["contact", "Contact"]];
+  const NAV = [["./", "Home"], ["research", "Research"], ["director", "Director"], ["team", "Team"], ["publications", "Publications"], ["academy", "Academy"], ["contact", "Contact"]];
   const page = document.body.dataset.page;
   const header = document.createElement("header");
   header.className = "site-header";
