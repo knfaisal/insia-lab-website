@@ -225,6 +225,7 @@ CNAME                                 www.insia-lab.com
 | 88 | | **Owner: not a typical course; first name too common.** Stages renamed to **Waves**, each run as a small **cohort**: Wave 1 *Signals to Neurons* (was Foundations of Deep Learning), Wave 2 *Attention & Beyond* (Advanced AI), Wave 3 *Paper Studio* (Research Project). Codes AI 01 / AAI 02 kept as small tags. Cache v=57. |
 | 89 | | **Owner: "give cohort".** Waves renamed to **Cohorts**: Cohort 1 Signals to Neurons, Cohort 2 Attention & Beyond, Cohort 3 Paper Studio; jump links C1–C3. Cache v=58. |
 | 90 | | **Owner: no "Signals to Neurons"; hide timelines and money; launch survey.** Cohort 1 → Neural Foundry, signal wording removed, dates and fees hidden by a switch; new 4-step pulse survey page feeding a Google Sheet via Apps Script (§6q). Cache v=59. |
+| 91 | | **Survey connected.** Owner deployed `tools/academy-survey.gs` on the INSIA Academy – Pulse Survey Sheet; its web-app URL is now `ENDPOINT` in `survey.js`, so the Preview note is gone and answers land in the Sheet's Responses tab. Cache v=60. |
 
 ---
 
@@ -484,7 +485,7 @@ Verified: dark/blue and light/gold desktop renders, 375 px (no overflow), picker
   4. *Fitting it in:* format (in person / online / hybrid), days, times, start, weekly study hours, fair fee band, what would make them sign up (certificate, recordings, instalments...), how they heard, likelihood 1–5, comments, consent.
 - **Why these:** they answer the launch questions directly: demand per cohort, level to pitch at, prerequisite gaps, GPU needs, schedule and format, price point, what to promise in marketing, which channels work, and a contact list to announce to.
 - **UX:** progress steps + bar, chip-style options (native radios/checkboxes, keyboard accessible), per-step validation with red inline errors, "pick at most 2" enforced, conditional university field, draft saved in the browser (try/catch), honeypot against bots, thank-you screen.
-- **Where answers go:** a Google Sheet the owner creates, via the Apps Script in `tools/academy-survey.gs` (setup steps at its top). Paste the web-app URL into `ENDPOINT` in `survey.js`. Until then the page shows "Preview: nothing will be saved".
+- **Where answers go:** a Google Sheet the owner creates, via the Apps Script in `tools/academy-survey.gs` (setup steps at its top). Paste the web-app URL into `ENDPOINT` in `survey.js`. Until then the page shows "Preview: nothing will be saved". **Connected 2026-12-01 (step 91).** To change questions: edit `STEPS` and `HEADERS`, then Deploy → Manage deployments → edit → New version (the URL stays the same).
 - **CSS:** v18b (facts auto-fit), v19 (`.sv-*`). Cache v=59.
 
 ---

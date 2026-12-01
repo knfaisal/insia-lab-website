@@ -4,7 +4,7 @@
    Until ENDPOINT is set, the form runs in preview mode and saves nothing. */
 (() => {
   "use strict";
-  const ENDPOINT = "";   // paste the Apps Script web-app URL here (ends in /exec)
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbwefydqCMgLxo2VDlfp8GFRuifXmTvTkuVTKeo-N0PC1-NGNGMpmBTCH3_dvVGLHIte/exec";   // Google Apps Script web app (tools/academy-survey.gs)
   const DRAFT_KEY = "insia-survey-draft-v1";
 
   const STEPS = [
