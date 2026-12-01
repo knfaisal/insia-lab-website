@@ -224,6 +224,7 @@ CNAME                                 www.insia-lab.com
 | 87 | | **Owner: add Module 1, remove Research Methods.** Academy page now shows Module 1 (AI 01, 13 Dec – 6 Jan, 2,500 / 3,000 ৳, 8 classes), Module 2 and Module 3; path, intro and certificate rows updated. Cache v=56. |
 | 88 | | **Owner: not a typical course; first name too common.** Stages renamed to **Waves**, each run as a small **cohort**: Wave 1 *Signals to Neurons* (was Foundations of Deep Learning), Wave 2 *Attention & Beyond* (Advanced AI), Wave 3 *Paper Studio* (Research Project). Codes AI 01 / AAI 02 kept as small tags. Cache v=57. |
 | 89 | | **Owner: "give cohort".** Waves renamed to **Cohorts**: Cohort 1 Signals to Neurons, Cohort 2 Attention & Beyond, Cohort 3 Paper Studio; jump links C1–C3. Cache v=58. |
+| 90 | | **Owner: no "Signals to Neurons"; hide timelines and money; launch survey.** Cohort 1 → Neural Foundry, signal wording removed, dates and fees hidden by a switch; new 4-step pulse survey page feeding a Google Sheet via Apps Script (§6q). Cache v=59. |
 
 ---
 
@@ -467,6 +468,24 @@ Verified: dark/blue and light/gold desktop renders, 375 px (no overflow), picker
   - Certificates and progression table, then a "Register interest" box (mailto for now; to be replaced by the inquiry form).
 - **Left out on purpose:** internal notes (whiteboard reading, open questions, TAs, exam-season flags), the optional Module 0 and Module 4 (Research Methods, removed at the owner's request; its data is still in `Course AAI/course-outline.md` §8).
 - **CSS:** v18 block (`.acad-*`), reuses `.facts`, `details.course`, `.dir-jump`, `.join-box`. Cache v=55.
+
+---
+
+## 6q. INSIA Academy pulse survey (2026-12-01)
+
+**Request:** hide the timelines and money on the Academy page for now; Cohort 1 must not be signal-themed ("I'm not teaching signal here"); add a top-class survey that collects the data needed to launch.
+
+- **Academy page changes:** Cohort 1 renamed *Neural Foundry*; signal/sensor/ECG wording removed from all class content (labs now use image, text and time-series data). `SHOW = { dates: false, fees: false }` at the top of `assets/js/academy.js` hides every date, day/time, holiday note and fee; the data is kept, so flipping the switches brings them back. Facts rows adapt to how many facts show.
+- **Survey page:** `academy-survey.html` + `assets/js/survey.js` (questions in the `STEPS` array). Linked from the Academy page head ("Take the 4-minute pulse survey") and the closing box (replaces the mailto).
+- **Four steps, about 4 minutes:**
+  1. *About you:* name, email, WhatsApp (optional), MIST / other university (asks which) / professional, stage (Level 1–4, graduate, M.Sc, PhD, faculty), department.
+  2. *Background:* Python, maths, ML experience, tools used, papers so far, computing access (GPU / Colab / no laptop).
+  3. *What you want:* cohorts of interest (cards), up to 2 goals, exciting topics, Paper Studio track, research idea.
+  4. *Fitting it in:* format (in person / online / hybrid), days, times, start, weekly study hours, fair fee band, what would make them sign up (certificate, recordings, instalments...), how they heard, likelihood 1–5, comments, consent.
+- **Why these:** they answer the launch questions directly: demand per cohort, level to pitch at, prerequisite gaps, GPU needs, schedule and format, price point, what to promise in marketing, which channels work, and a contact list to announce to.
+- **UX:** progress steps + bar, chip-style options (native radios/checkboxes, keyboard accessible), per-step validation with red inline errors, "pick at most 2" enforced, conditional university field, draft saved in the browser (try/catch), honeypot against bots, thank-you screen.
+- **Where answers go:** a Google Sheet the owner creates, via the Apps Script in `tools/academy-survey.gs` (setup steps at its top). Paste the web-app URL into `ENDPOINT` in `survey.js`. Until then the page shows "Preview: nothing will be saved".
+- **CSS:** v18b (facts auto-fit), v19 (`.sv-*`). Cache v=59.
 
 ---
 
