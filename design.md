@@ -226,6 +226,7 @@ CNAME                                 www.insia-lab.com
 | 89 | | **Owner: "give cohort".** Waves renamed to **Cohorts**: Cohort 1 Signals to Neurons, Cohort 2 Attention & Beyond, Cohort 3 Paper Studio; jump links C1–C3. Cache v=58. |
 | 90 | | **Owner: no "Signals to Neurons"; hide timelines and money; launch survey.** Cohort 1 → Neural Foundry, signal wording removed, dates and fees hidden by a switch; new 4-step pulse survey page feeding a Google Sheet via Apps Script (§6q). Cache v=59. |
 | 91 | | **Survey connected.** Owner deployed `tools/academy-survey.gs` on the INSIA Academy – Pulse Survey Sheet; its web-app URL is now `ENDPOINT` in `survey.js`, so the Preview note is gone and answers land in the Sheet's Responses tab. Cache v=60. |
+| 92 | | **Survey send speed.** Live test took ~8 s on "Sending…" (Apps Script latency). Now waits at most 3 s, then shows the thank-you while the request finishes in the background (`keepalive`). Tested: 2.6 s. Test rows 1–3 sent to the Sheet for the owner to delete. Cache v=61. |
 
 ---
 

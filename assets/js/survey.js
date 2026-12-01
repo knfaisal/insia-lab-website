@@ -169,7 +169,12 @@
       fields.forEach(f => { if (!(f.when && !f.when(a))) row[f.id] = Array.isArray(a[f.id]) ? a[f.id].join(", ") : a[f.id]; });
       btn.disabled = true; btn.textContent = "Sending…";
       try {
-        if (ENDPOINT) await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams(row) });
+        /* Apps Script can take 5–10 s to answer. Wait at most 3 s, then thank the student;
+           keepalive lets the request finish even if they close the tab. A quick network error still shows. */
+        if (ENDPOINT) await Promise.race([
+          fetch(ENDPOINT, { method: "POST", mode: "no-cors", keepalive: true, body: new URLSearchParams(row) }),
+          new Promise(r => setTimeout(r, 3000)),
+        ]);
         store.clear();
         const done = $(".sv-done", root);
         form.hidden = true; $(".sv-steps", root).hidden = true; $(".sv-bar", root).hidden = true;
