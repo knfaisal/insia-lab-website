@@ -7,44 +7,36 @@
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbwefydqCMgLxo2VDlfp8GFRuifXmTvTkuVTKeo-N0PC1-NGNGMpmBTCH3_dvVGLHIte/exec";   // Google Apps Script web app (tools/academy-survey.gs)
   const DRAFT_KEY = "insia-survey-draft-v1";
 
+  /* Two short pages. Field ids reuse the Sheet's existing columns (tools/academy-survey.gs HEADERS),
+     so the Apps Script does not need redeploying: "ml" now holds overall Python/AI experience,
+     "goals" holds the single main goal. Columns no longer asked (python, math, frameworks, papers,
+     topics, track, idea, hours, fee, pull) simply stay empty. */
   const STEPS = [
-    { title: "About you", blurb: "So we know who is interested and can reach you when registration opens.", fields: [
+    { title: "About you", blurb: "Who you are and where you're starting from.", fields: [
       { id: "name", label: "Full name", type: "text", req: true, auto: "name" },
       { id: "email", label: "Email", type: "email", req: true, auto: "email" },
-      { id: "phone", label: "WhatsApp or phone", type: "tel", hint: "Optional. Only used for course updates.", auto: "tel" },
+      { id: "phone", label: "WhatsApp number", type: "tel", hint: "Optional. Only for Academy updates.", auto: "tel" },
       { id: "institution", label: "Where are you now?", type: "single", req: true, options: ["MIST", "Another university", "Working professional"] },
       { id: "university", label: "Which university?", type: "text", req: true, when: a => a.institution === "Another university" },
-      { id: "stage", label: "Your current stage", type: "single", req: true, options: ["Level 1", "Level 2", "Level 3", "Level 4", "Recent graduate", "M.Sc", "PhD", "Faculty / professional"] },
-      { id: "dept", label: "Department or field", type: "text", req: true, placeholder: "e.g. EECE, CSE, ME, Physics" },
+      { id: "stage", label: "Your current stage", type: "single", req: true, options: ["Level 1", "Level 2", "Level 3", "Level 4", "Graduate", "M.Sc / PhD", "Faculty / professional"] },
+      { id: "dept", label: "Department", type: "text", req: true, placeholder: "e.g. EECE, CSE, ME" },
+      { id: "ml", label: "Your experience with Python and AI", type: "single", req: true, options: ["New to Python", "Know Python, new to AI", "Done an ML / DL course or project", "Done AI research or a thesis"] },
+      { id: "gpu", label: "Your computer for the labs", type: "single", req: true, options: ["Laptop with a GPU", "Laptop (Colab for GPU)", "No laptop of my own"] },
     ]},
-    { title: "Your background", blurb: "There are no wrong answers. This helps us pitch each class at the right level.", fields: [
-      { id: "python", label: "How comfortable are you with Python?", type: "single", req: true, options: ["Never used it", "Basics", "Comfortable", "Advanced"] },
-      { id: "math", label: "Linear algebra, calculus and probability", type: "single", req: true, options: ["Rusty", "Okay", "Strong"] },
-      { id: "ml", label: "Your experience with machine learning or deep learning", type: "single", req: true, options: ["None yet", "Online course(s)", "Built a project", "Thesis or research work"] },
-      { id: "frameworks", label: "Tools you have used", type: "multi", options: ["PyTorch", "TensorFlow / Keras", "scikit-learn", "Hugging Face", "None yet"] },
-      { id: "papers", label: "Research papers so far", type: "single", req: true, options: ["None yet", "Working on one", "Conference paper", "Journal paper"] },
-      { id: "gpu", label: "Computing you can use", type: "single", req: true, options: ["Laptop + my own GPU", "Laptop, Colab / Kaggle for GPU", "No laptop of my own"] },
-    ]},
-    { title: "What you want", blurb: "Tell us what you would come for, so the cohorts match it.", fields: [
-      { id: "cohorts", label: "Which cohorts interest you?", type: "multi", req: true, cards: true, options: [
-        ["Cohort 1 · Neural Foundry", "Deep learning foundations"], ["Cohort 2 · Attention & Beyond", "Transformers, GenAI & LLMs"],
-        ["Cohort 3 · Paper Studio", "A mentored research paper"], ["Not sure yet", "Help me choose"]] },
-      { id: "goals", label: "Your main goals", type: "multi", req: true, max: 2, hint: "Pick up to 2.", options: ["Strong AI skills", "Publish a paper", "Thesis / final-year project", "Higher study abroad", "Industry job", "Start-up idea"] },
-      { id: "topics", label: "Topics you are most excited about", type: "multi", options: ["CNNs & computer vision", "Segmentation & detection", "Sequence models", "Transformers", "LLMs & prompting", "Fine-tuning (LoRA / QLoRA)", "Diffusion & image generation", "RAG & AI agents", "SAM, CLIP & multimodal", "Research writing"] },
-      { id: "track", label: "For Paper Studio, which track appeals to you?", type: "single", options: ["Conference paper", "Journal paper (Q1 / Q2)", "Not for now"] },
-      { id: "idea", label: "A research area or idea you would like to work on", type: "textarea", hint: "Optional. One or two lines is plenty." },
-    ]},
-    { title: "Fitting it in", blurb: "Last step. This decides the schedule, format and fee.", fields: [
-      { id: "format", label: "Preferred format", type: "single", req: true, options: ["In person", "Online, live", "Hybrid"] },
+    { title: "Your plan", blurb: "What you'd like to learn, and when and how you can attend.", fields: [
+      { id: "cohorts", label: "Which cohorts interest you?", type: "multi", req: true, cards: true, hint: "Pick any. You can take one on its own or go through all three.", options: [
+        ["Cohort 1 · Neural Foundry", "Deep learning from scratch: neural networks, CNNs, attention, sequence models, segmentation. Needs basic Python."],
+        ["Cohort 2 · Attention & Beyond", "Transformers, LLMs, fine-tuning, diffusion and AI agents. After Cohort 1, or with deep learning experience."],
+        ["Cohort 3 · Paper Studio", "Weekly mentoring to write and submit a research paper (conference or journal). After Cohort 2, or with a project."],
+        ["Not sure yet", "Help me choose"]] },
+      { id: "goals", label: "Your main goal", type: "single", req: true, options: ["AI skills for a job", "Publish a paper", "Thesis / final-year project", "Higher study abroad"] },
+      { id: "format", label: "How would you like to attend?", type: "single", req: true, options: ["In person", "Online, live", "Either is fine"] },
       { id: "days", label: "Days that suit you", type: "multi", req: true, options: ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"] },
       { id: "time", label: "Times that suit you", type: "multi", req: true, options: ["Morning", "Afternoon", "Evening (6–9 pm)", "Night (after 9 pm)"] },
-      { id: "start", label: "When could you start?", type: "single", req: true, options: ["As soon as possible", "In 1–2 months", "After my exams", "After Eid", "Not sure"] },
-      { id: "hours", label: "Self-study time you can give each week", type: "single", req: true, options: ["Under 2 h", "2–4 h", "4–6 h", "6 h +"] },
-      { id: "fee", label: "A fair fee for one cohort (8 classes with labs)", type: "single", req: true, options: ["Under 2,000 ৳", "2,000–3,000 ৳", "3,000–4,000 ৳", "4,000–5,000 ৳", "Over 5,000 ৳"] },
-      { id: "pull", label: "What would make you sign up?", type: "multi", hint: "Pick all that apply.", options: ["Certificate", "Paper opportunity", "Hands-on labs", "Small batch", "Mentor's track record", "Class recordings", "Pay in instalments", "Group discount"] },
-      { id: "heard", label: "How did you hear about us?", type: "single", options: ["Facebook", "Friend or classmate", "A teacher", "LinkedIn", "This website", "Other"] },
+      { id: "start", label: "When could you start?", type: "single", req: true, options: ["As soon as possible", "In 1–2 months", "After my exams", "Not sure"] },
       { id: "likely", label: "How likely are you to join?", type: "scale", req: true, low: "Just curious", high: "Count me in" },
-      { id: "comments", label: "Anything else we should know?", type: "textarea", hint: "Optional. Questions are welcome too." },
+      { id: "heard", label: "How did you hear about us?", type: "single", options: ["Facebook", "Friend or classmate", "A teacher", "LinkedIn", "This website"] },
+      { id: "comments", label: "Any questions or comments?", type: "textarea", hint: "Optional." },
       { id: "consent", label: "INSIA Lab may contact me about the Academy. My answers are used only to plan the cohorts and are not shared.", type: "consent", req: true },
     ]},
   ];

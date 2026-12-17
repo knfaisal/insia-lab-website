@@ -9,16 +9,16 @@
 
   const MODULES = [
     {
-      id: "ai01", no: 1, code: "AI 01", title: "Neural Foundry", sub: "Deep learning foundations: neural networks, CNNs, encoder–decoders & sequence models",
-      intro: "The deep learning toolkit, built from the ground up: training neural networks, convolution and CNNs, encoder–decoder models, segmentation and detection, sequence models and attention. Labs use real image, text and time-series data, and the cohort ends with a team mini-project.",
+      id: "ai01", no: 1, code: "AI 01", title: "Neural Foundry", sub: "Deep learning foundations: neural networks, CNNs, encoder–decoders, attention, sequence models & segmentation",
+      intro: "The deep learning toolkit, built from the ground up: training neural networks, convolution and CNNs, encoder–decoder models, attention, sequence modelling, and segmentation and detection. Labs use real image, text and time-series data, and the cohort ends with a team project.",
       facts: [["8 classes", "2 h each · 16 h"], ["Sun & Wed", "6–8 pm", "date"], ["13 Dec – 6 Jan", "2026–27", "date"], ["Every class", "theory + hands-on lab"], ["60 seats", "per cohort"]],
       fees: [["MIST students", "2,500 ৳"], ["Others", "3,000 ৳"]],
       prereq: "Python programming, and basic linear algebra (vectors, matrices), calculus (derivatives) and probability.",
       outcomes: [
         "Explain core ML and deep learning concepts (loss, optimization, generalization) and choose suitable evaluation metrics.",
         "Implement and train MLPs and CNNs in PyTorch, including transfer learning.",
+        "Use attention and sequence models (RNN / LSTM) on text and time-series data.",
         "Apply encoder–decoder models (autoencoder, U-Net) to denoising and segmentation.",
-        "Model sequential data (text and time series) with RNN / LSTM and attention.",
         "Build, evaluate and present a small end-to-end deep learning project.",
       ],
       classes: [
@@ -26,12 +26,12 @@
         ["Sat 19 Dec", "Neural Networks & Training", ["Perceptron → MLP; activation functions; backpropagation", "Loss functions (MSE, cross-entropy); SGD, momentum, Adam", "Regularization: weight decay, dropout, batch norm, early stopping"], "Train an MLP with a PyTorch training loop and plot the learning curves."],
         ["Sun 20 Dec", "Convolution & CNNs", ["What convolution does; 1D and 2D conv layers", "Kernels, stride, padding, pooling; LeNet → VGG → ResNet", "Transfer learning, fine-tuning and data augmentation"], "Fine-tune a pretrained ResNet, then train a small CNN from scratch and compare the two."],
         ["Wed 23 Dec", "Encoder–Decoder Models", ["Autoencoders (undercomplete, denoising) and latent space", "Upsampling, transposed convolution and the U-Net", "A short intro to VAEs"], "Build a denoising autoencoder for noisy images."],
-        ["Sun 27 Dec", "Segmentation & Detection", ["Classification vs detection vs semantic and instance segmentation", "U-Net segmentation; Dice and BCE losses; IoU and Dice metrics", "Object detection overview and the YOLO family"], "Train a U-Net on a small medical or remote-sensing dataset and report IoU and Dice."],
-        ["Wed 30 Dec", "Sequence Models: RNN, LSTM, BiLSTM", ["Text and time series; RNNs and vanishing gradients", "LSTM, GRU, BiLSTM; seq2seq encoder–decoder", "CNN-LSTM hybrids"], "Train an LSTM for text sentiment or time-series forecasting. Mini-project teams formed."],
-        ["Sun 3 Jan", "Attention", ["Why plain seq2seq struggles with long inputs", "Bahdanau and Luong attention; query, key and value; self-attention", "Attention maps; a preview of the Transformer"], "Add attention to a seq2seq / LSTM model and visualize the attention weights."],
-        ["Wed 6 Jan", "Mini-project Presentations & Wrap-up", ["Team presentations and demos", "Cohort wrap-up", "A preview of Cohort 2"], ""],
+        ["Sun 27 Dec", "Attention", ["Why attention: focusing on the parts of the input that matter", "Query, key and value; dot-product attention and self-attention", "Attention maps for interpretability; a preview of the Transformer"], "Implement self-attention from scratch and visualize the attention maps on a small text or image task."],
+        ["Wed 30 Dec", "Sequence Modelling: RNN, LSTM, GRU", ["Text and time series; RNNs and vanishing gradients", "LSTM, GRU, BiLSTM; seq2seq encoder–decoder", "Sequence models with attention; CNN-LSTM hybrids"], "Train an LSTM with attention for text sentiment or time-series forecasting. Project teams formed."],
+        ["Sun 3 Jan", "Segmentation & Detection", ["Classification vs detection vs semantic and instance segmentation", "U-Net segmentation; Dice and BCE losses; IoU and Dice metrics", "Object detection overview and the YOLO family"], "Train a U-Net on a small medical or remote-sensing dataset and report IoU and Dice. Project check-in."],
+        ["Wed 6 Jan", "Project: Build, Present & Wrap-up", ["Team project demos and presentations", "Feedback: how a project grows into research", "Cohort wrap-up and a preview of Cohort 2"], ""],
       ],
-      eval: [["Lab notebooks (best 3 of 4)", 30], ["Online quizzes ×2", 20], ["Mini-project: code + 2-page report (team)", 30], ["Mini-project presentation", 20]],
+      eval: [["Lab notebooks (best 3 of 4)", 30], ["Online quizzes ×2", 20], ["Team project: code + 2-page report", 30], ["Project presentation", 20]],
       dateNote: "Wed 16 Dec (Victory Day) is a holiday, so Class 2 is on Sat 19 Dec.",
       tools: "Python, NumPy, pandas, scikit-learn, PyTorch, Google Colab / Kaggle notebooks.",
     },
@@ -113,7 +113,141 @@
     </section>`;
   };
 
+
+  /* ---------- Animated intro: a small neural network with signal pulses (design.md §6p, step 95) ---------- */
+  const WORDS = ["neural networks", "attention & Transformers", "large language models", "a published paper"];
+  function intro(hero) {
+    if (!hero) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    hero.classList.add("go");
+
+    /* rotating line */
+    const word = hero.querySelector(".acad-rot-word");
+    if (word && !still) {
+      let k = 0;
+      setInterval(() => {
+        if (document.hidden) return;
+        word.classList.add("out");
+        setTimeout(() => {
+          k = (k + 1) % WORDS.length; word.textContent = WORDS[k];
+          word.classList.remove("out"); word.classList.add("enter");
+          requestAnimationFrame(() => requestAnimationFrame(() => word.classList.remove("enter")));
+        }, 320);
+      }, 2600);
+    }
+
+    /* network canvas: rapid firing, theme accent + its complementary colour */
+    const cv = hero.querySelector(".acad-net"); if (!cv || !cv.getContext) return;
+    const ctx = cv.getContext("2d");
+    const SIZES = [4, 7, 8, 9, 8, 7, 4];
+    let W = 0, H = 0, dpr = 1, nodes = [], layers = [], pulses = [], born = [];
+    let C = { acc: [91, 123, 255], comp: [255, 196, 80], ink: [255, 255, 255] }, colourKey = "";
+
+    const toRGB = c => { ctx.fillStyle = "#000"; ctx.fillStyle = c; const h = ctx.fillStyle;
+      if (h[0] === "#") return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+      const m = h.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [91, 123, 255]; };
+    const toHSL = ([r, g, b]) => { r /= 255; g /= 255; b /= 255;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+      if (!d) return [0, 0, l];
+      const s = d / (1 - Math.abs(2 * l - 1));
+      const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return [h * 60, s, l]; };
+    const fromHSL = (h, s, l) => { const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+      const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+      return [r, g, b].map(v => Math.round((v + m) * 255)); };
+    const lum = ([r, g, b]) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    function readColours() {
+      const cs = getComputedStyle(document.documentElement);
+      const key = cs.getPropertyValue("--blue") + cs.getPropertyValue("--paper");
+      if (key === colourKey) return; colourKey = key;
+      const acc = toRGB(cs.getPropertyValue("--blue").trim() || "#5B7BFF");
+      const paper = toRGB(cs.getPropertyValue("--paper").trim() || "#000");
+      const dark = lum(paper) < 0.5;
+      const [h, sat] = toHSL(acc);
+      C = { acc, comp: fromHSL((h + 180) % 360, Math.max(sat, 0.7), dark ? 0.64 : 0.4), ink: toRGB(cs.getPropertyValue("--ink").trim() || "#fff") };
+      hero.style.setProperty("--acad-comp", `rgb(${C.comp.join(",")})`);
+    }
+    const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+    function layout() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const narrow = W < 760;
+      const x0 = narrow ? W * 0.04 : W * 0.42, x1 = narrow ? W * 0.96 : W * 0.97;
+      nodes = []; layers = []; pulses = []; born = [];
+      SIZES.forEach((n, li) => {
+        const x = x0 + (x1 - x0) * (li / (SIZES.length - 1)), ids = [];
+        for (let j = 0; j < n; j++) {
+          const y = H * (0.1 + 0.8 * ((j + 0.5) / n)) + (li % 2 ? 12 : -12);
+          ids.push(nodes.length);
+          nodes.push({ x, y, bx: x, by: y, ph: Math.random() * 6.28, glow: 0, col: C.acc, li });
+        }
+        layers.push(ids);
+      });
+    }
+    const pick = a => a[(Math.random() * a.length) | 0];
+    let flip = 0;
+    const fire = (from, kind) => { const L = nodes[from].li; if (L >= layers.length - 1 || pulses.length + born.length > 180) return;
+      born.push({ a: from, b: pick(layers[L + 1]), t: 0, v: 0.034 + Math.random() * 0.03, k: kind == null ? (flip++ % 2) : kind }); };
+
+    function frame(time) {
+      ctx.clearRect(0, 0, W, H);
+      const tt = (time || 0) / 1000;
+      nodes.forEach(n => { n.x = n.bx + Math.sin(tt * 0.9 + n.ph) * 3; n.y = n.by + Math.cos(tt * 0.8 + n.ph) * 4; });
+      ctx.lineWidth = 1; ctx.strokeStyle = rgba(C.ink, 0.06); ctx.beginPath();
+      for (let L = 0; L < layers.length - 1; L++) for (const a of layers[L]) for (const b of layers[L + 1]) {
+        ctx.moveTo(nodes[a].x, nodes[a].y); ctx.lineTo(nodes[b].x, nodes[b].y);
+      }
+      ctx.stroke();
+      const kept = pulses.filter(p => {
+        p.t += still ? 0 : p.v;
+        const A = nodes[p.a], B = nodes[p.b], t = Math.min(p.t, 1), t0 = Math.max(0, t - 0.3), col = p.k ? C.comp : C.acc;
+        const sx = A.x + (B.x - A.x) * t0, sy = A.y + (B.y - A.y) * t0, hx = A.x + (B.x - A.x) * t, hy = A.y + (B.y - A.y) * t;
+        const g = ctx.createLinearGradient(sx, sy, hx, hy); g.addColorStop(0, rgba(col, 0)); g.addColorStop(1, rgba(col, 0.95));
+        ctx.strokeStyle = g; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(hx, hy); ctx.stroke();
+        ctx.fillStyle = rgba(col, 0.22); ctx.beginPath(); ctx.arc(hx, hy, 6, 0, 6.283); ctx.fill();
+        ctx.fillStyle = rgba(col, 1); ctx.beginPath(); ctx.arc(hx, hy, 2.4, 0, 6.283); ctx.fill();
+        if (p.t >= 1) {                              /* neuron fires: lights up and passes the signal on, sometimes branching */
+          B.glow = 1; B.col = col;
+          if (Math.random() < 0.85) fire(p.b, p.k);
+          if (Math.random() < 0.35) fire(p.b, 1 - p.k);
+          return false;
+        }
+        return true;
+      });
+      pulses = kept.concat(born); born = [];   /* new signals join after the frame, so none are lost */
+      nodes.forEach(n => {
+        if (n.glow > 0.03) { ctx.fillStyle = rgba(n.col, 0.25 * n.glow); ctx.beginPath(); ctx.arc(n.x, n.y, 5 + 13 * n.glow, 0, 6.283); ctx.fill(); }
+        ctx.fillStyle = n.glow > 0.06 ? rgba(n.col, 0.6 + 0.4 * n.glow) : rgba(C.ink, 0.3);
+        ctx.beginPath(); ctx.arc(n.x, n.y, 3 + 1.8 * n.glow, 0, 6.283); ctx.fill();
+        n.glow *= 0.92;
+      });
+    }
+
+    readColours(); layout();
+    if (still) {                                     /* one calm frame for reduced motion */
+      layers[0].forEach((i, k) => fire(i, k % 2)); layers[2].forEach((i, k) => k % 2 && fire(i, 1));
+      pulses = born; born = []; pulses.forEach(p => { p.t = 0.65; }); [3, 12, 20, 27].forEach((i, k) => { if (nodes[i]) { nodes[i].glow = 0.8; nodes[i].col = k % 2 ? C.comp : C.acc; } });
+      frame(0); return;
+    }
+    let on = true, last = 0, tick = 0;
+    new IntersectionObserver(es => { on = es[0].isIntersecting; }).observe(hero);
+    let rw = 0; const relayout = () => { if (cv.clientWidth !== rw) { rw = cv.clientWidth; layout(); } };
+    if (window.ResizeObserver) new ResizeObserver(relayout).observe(cv); else window.addEventListener("resize", relayout);
+    const loop = time => {
+      requestAnimationFrame(loop);
+      if (!on || document.hidden) return;
+      if (time - last > 90) { last = time; fire(pick(layers[0])); if (Math.random() < 0.6) fire(pick(layers[0])); }
+      if (++tick % 20 === 0) readColours();          /* follows the visitor's theme and light/dark switch */
+      frame(time);
+    };
+    requestAnimationFrame(loop);
+  }
+
   window.INSIA_ACADEMY = {
+    intro,
     render(el, jumpEl) {
       el.innerHTML = MODULES.map((m, i) => block(m, i + 1)).join("");
       if (jumpEl) jumpEl.innerHTML = MODULES.map(m => `<a href="#${m.id}"><span>C${m.no}</span>${esc(m.title)}</a>`).join("") + `<a href="#path"><span>→</span>Certificates</a>`;

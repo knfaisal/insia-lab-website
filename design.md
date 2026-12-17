@@ -228,6 +228,8 @@ CNAME                                 www.insia-lab.com
 | 91 | | **Survey connected.** Owner deployed `tools/academy-survey.gs` on the INSIA Academy – Pulse Survey Sheet; its web-app URL is now `ENDPOINT` in `survey.js`, so the Preview note is gone and answers land in the Sheet's Responses tab. Cache v=60. |
 | 92 | | **Survey send speed.** Live test took ~8 s on "Sending…" (Apps Script latency). Now waits at most 3 s, then shows the thank-you while the request finishes in the background (`keepalive`). Tested: 2.6 s. Test rows 1–3 sent to the Sheet for the owner to delete. Cache v=61. |
 | 93 | 2026-12-07 | **Owner: make a workflow.md so another Claude session can continue.** Added `workflow.md`: quick facts, working rules, condensed history, conversation log, current state, open items and recipes. |
+| 94 | 2026-12-17 | **Owner: Neural Foundry order 1–4 fine, then 5 Attention, 6 Sequence modelling, 7 Segmentation, 8 Project; survey too long and redundant, 2 pages, don't ask about money.** Classes reordered in `academy.js` (dates kept in slot order; Attention lab is now standalone self-attention, Sequence modelling adds attention to LSTMs). Survey cut to 2 pages / about 2 minutes (was 4 pages and 30 questions; now 9 + 10, mostly tap-to-pick): fee band and 10 other questions removed; an info strip at the top tells students what they get (3 cohorts, 8 × 2 h classes with labs, small groups, certificate, schedule and fees shared later). Field ids reuse existing Sheet columns, so no Apps Script redeploy. Tested with the send stubbed (no test row). |
+| 95 | 2026-12-17 | **Owner: cool animated intro at the top of Academy; no preview, it goes live; rapid background neurons; complementary colours in every theme.** New `.acad-hero`: canvas neural network (7 layers) with rapid firing pulses that branch layer to layer, nodes that glow when hit; pulses alternate between the theme accent and its complementary hue (computed in JS, lightness tuned for light/dark, re-read every 20 frames so theme switches apply live; also drives the hero glow, live dot and rotating word). Staggered rise-in, underline draw, rotating "From zero to …" line, pulsing "Now planning the first cohorts" badge. Pauses off-screen; static frame for reduced motion. Preview note removed. Bug fixed on the way: pulses fired during the filter were lost. CSS v19b, v20. Cache v=64. |
 
 ---
 
@@ -461,6 +463,8 @@ Verified: dark/blue and light/gold desktop renders, 375 px (no overflow), picker
 
 ## 6p. INSIA Academy course page (2026-11-30)
 
+**Update (steps 94–95):** Neural Foundry classes reordered (5 Attention, 6 Sequence modelling, 7 Segmentation, 8 Project); the page head is now an animated neural-network hero (`.acad-hero`, `INSIA_ACADEMY.intro`), and the Preview note is gone.
+
 **Request:** a separate page named INSIA Academy, a demo course page for students, Modules 2, 3 and 4 only for now. **Update (step 87):** owner asked to add Module 1 and remove Module 4 (Research Methods), so the page now shows Modules 1, 2 and 3. **Update (steps 88–89):** modules are now called Cohorts (briefly Waves), named Signals to Neurons, Attention & Beyond and Paper Studio. A student inquiry form ("pulse check") comes later.
 
 - **Page:** `academy.html`, nav label "Academy" (between Publications and Contact). Content is a student-facing version of `Course AAI/course-outline.md`. That folder holds internal planning notes, so it is in `.gitignore` and never published.
@@ -480,7 +484,8 @@ Verified: dark/blue and light/gold desktop renders, 375 px (no overflow), picker
 
 - **Academy page changes:** Cohort 1 renamed *Neural Foundry*; signal/sensor/ECG wording removed from all class content (labs now use image, text and time-series data). `SHOW = { dates: false, fees: false }` at the top of `assets/js/academy.js` hides every date, day/time, holiday note and fee; the data is kept, so flipping the switches brings them back. Facts rows adapt to how many facts show.
 - **Survey page:** `academy-survey.html` + `assets/js/survey.js` (questions in the `STEPS` array). Linked from the Academy page head ("Take the 4-minute pulse survey") and the closing box (replaces the mailto).
-- **Four steps, about 4 minutes:**
+- **Update (step 94): now 2 pages, about 2 minutes, no money question.** Page 1 About you (name, email, WhatsApp, institution, stage, department, Python/AI experience, computer); page 2 Your plan (cohorts with short what/for-whom text, main goal, attend in person/online/either, days, times, start, likelihood, how heard, comments, consent). The list below is the original 4-step version.
+- **Four steps, about 4 minutes (original):**
   1. *About you:* name, email, WhatsApp (optional), MIST / other university (asks which) / professional, stage (Level 1–4, graduate, M.Sc, PhD, faculty), department.
   2. *Background:* Python, maths, ML experience, tools used, papers so far, computing access (GPU / Colab / no laptop).
   3. *What you want:* cohorts of interest (cards), up to 2 goals, exciting topics, Paper Studio track, research idea.

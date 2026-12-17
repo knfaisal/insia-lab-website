@@ -1,7 +1,7 @@
 # INSIA Lab website: workflow and handover
 
 **Read this first.** It is the handover for any new Claude session working on this project: what the project is, how the owner likes to work, everything done so far, and what is still open.
-**Last updated:** 2026-12-07 (after work-log step 92, cache `v=61`).
+**Last updated:** 2026-12-17 (after work-log step 95, cache `v=64`).
 **More detail:** [design.md](design.md) has the full design history: sections §1–§6q plus a numbered work log (steps 1–92). This file summarises it and adds the working rules.
 
 ---
@@ -55,17 +55,17 @@
 1. **Edit** the files. Use Python or `sed` (Bash) for scripted edits, or the Edit tool. **Never PowerShell `Get-Content`/`Set-Content`**: it once re-encoded UTF-8 as cp1252 and garbled `–`, `·` and `৳` (work log step 28).
 2. **Check it in the browser pane.** Start `preview_start` with name `insia-site`, open `http://localhost:8080/<page>.html`, and check desktop (1280×900) and phone (`resize_window` preset `mobile`, no horizontal overflow). Reset with preset `desktop` afterwards.
    - Screenshot tip: `.reveal` elements fade in and look dim. Add class `in` and `transition:none` before taking screenshots. In an emulated viewport, scroll with `scrollTo` after setting `document.documentElement.style.scrollBehavior='auto'`.
-3. **Bump the cache version** whenever CSS or JS changes. Every HTML page loads `?v=N`; it is now **61**.
+3. **Bump the cache version** whenever CSS or JS changes. Every HTML page loads `?v=N`; it is now **64**.
    ```bash
-   grep -rl "v=61" --include=*.html . | grep -v -e Theme -e screenshots -e "New Members" -e "Course AAI" | xargs sed -i 's/?v=61/?v=62/g'
+   grep -rl "v=64" --include=*.html . | grep -v -e Theme -e screenshots -e "New Members" -e "Course AAI" | xargs sed -i 's/?v=64/?v=65/g'
    ```
-4. **Log it** in design.md: a new work-log row `| 93 | | **Owner: …** what changed. Cache v=… |` after the last row (rows sit around line 230), plus a § section for anything big.
+4. **Log it** in design.md: a new work-log row `| 96 | | **Owner: …** what changed. Cache v=… |` after the last row (rows sit around line 230), plus a § section for anything big.
 5. **Commit** with a short message ending in
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
 6. **Push:** `git pull --rebase -q && git push -q`. Always pull first, because GitHub sometimes auto-commits `CNAME`. The internet here sometimes drops; retry in a loop, or in the background.
 7. **Wait for live**, then tell the owner it is live:
    ```bash
-   for i in $(seq 1 30); do curl -s "https://www.insia-lab.com/team.html?x=$RANDOM" | grep -q "v=62" && { echo LIVE; break; }; sleep 10; done
+   for i in $(seq 1 30); do curl -s "https://www.insia-lab.com/team.html?x=$RANDOM" | grep -q "v=65" && { echo LIVE; break; }; sleep 10; done
    ```
    (Use background runs or loops. Foreground `sleep` chains get blocked.)
 
@@ -135,6 +135,8 @@ The owner's requests, close to their words, and what was done. Earlier sessions 
 | 18 | Apps Script "An error occurred" dialog | Advised: run `doGet` in the editor first to get the permission screen, then deploy (works); Incognito with one account if it fails | — |
 | 19 | Sent the web-app `/exec` URL | Connected `ENDPOINT`; 3 test rows sent and confirmed by the owner ("rows are there"); send-speed fix | 91–92 |
 | 20 | "Make a workflow.md … so another Claude session can continue" | This file | 93 |
+| 21 | "Neural Foundry 1–4 good; 5th attention, 6th sequence modelling, 7th segmentation, 8th project … survey too redundant, 2 pages, don't ask what money they want, but give the necessary information" | Classes reordered; survey cut to 2 pages with an info strip; fee question removed | 94 |
+| 22 | "Give a cool animated style intro to academy at top. No preview now, it will be live" + "bg rapid neurons, complementary colouring for every scenario" | Animated neural-network hero with rapid pulses in accent + complementary colours for every theme; Preview note removed | 95 |
 
 ---
 
@@ -150,16 +152,17 @@ The owner's requests, close to their words, and what was done. Earlier sessions 
 | 2 | **Attention & Beyond** | AAI 02 | Transformers, GenAI, LLMs, 8 classes | 10 Jan – 3 Feb 2027, fee 3,000 / 3,500 ৳, 30 seats |
 | 3 | **Paper Studio** | M 03 | Mentored research paper: conference or journal track | from 7 Feb, 5,000 / 10,000 ৳ |
 
-  - The page shows a "Preview" note saying the schedule and fees come with registration.
+  - **Top of page:** animated hero (`.acad-hero`): a canvas neural network with rapid firing pulses in the theme accent plus its complementary colour (works in all 3 themes, light and dark), rise-in text, rotating "From zero to …" line. No Preview note: the page is official.
+  - **Neural Foundry class order:** 1 ML→DL, 2 Neural networks, 3 CNNs, 4 Encoder–decoders, 5 Attention, 6 Sequence modelling, 7 Segmentation & detection, 8 Project.
   - The seat counts are still shown.
   - Research Methods (old Module 4) and the optional ML module are **not** on the page. Their plan is in `Course AAI/course-outline.md` §4 and §8.
 - **Survey (`academy-survey.html` + `assets/js/survey.js`):**
   - Live and collecting answers into the owner's Google Sheet **"INSIA Academy – Pulse Survey"**, tab **Responses**.
-  - Four steps:
-    1. About you
-    2. Background
-    3. What you want
-    4. Fitting it in: format, days, times, start, study hours, **fair fee band**, sign-up drivers, channel, likelihood 1–5, consent
+  - **Two pages, about 2 minutes** (step 94):
+    1. About you: name, email, WhatsApp, institution, stage, department, Python/AI experience, computer
+    2. Your plan: cohorts (with what/for-whom text), main goal, in person / online / either, days, times, start, likelihood 1–5, how heard, comments, consent
+  - **No money question:** the owner doesn't want to ask what fee students want, or show prices yet. An info strip at the top says what each cohort gives, and that the schedule and fees will be shared later.
+  - Field ids reuse the Sheet's existing columns. Columns such as `fee`, `topics`, `hours` stay empty for new answers. `ml` now means overall Python/AI experience.
   - Includes a honeypot field, draft autosave and a 3-second thank-you.
   - Only the owner can open the Sheet. Claude cannot see the answers unless the owner shares or exports them.
 - **HTTPS:**
@@ -178,7 +181,6 @@ The owner's requests, close to their words, and what was done. Earlier sessions 
    - GPU access,
    - preferred format, days and times,
    - start dates,
-   - the fee band most chose,
    - sign-up drivers,
    - channels,
    - likelihood.
@@ -222,7 +224,7 @@ The owner's requests, close to their words, and what was done. Earlier sessions 
 | Add news / bench item | Add an object to the top of `news` or `bench.items` in `data.js`. News images go in `assets/img/news/` |
 | Add a paper | Add an object to `publications` in `data.js` |
 | Change Academy content | Edit `MODULES` in `assets/js/academy.js`. Page-level text, the path strip and the certificate table are in `academy.html` |
-| Change survey questions | Edit `STEPS` in `assets/js/survey.js` and `HEADERS` in `tools/academy-survey.gs`; the owner redeploys a new version (see §6, item 8) |
+| Change survey questions | Edit `STEPS` in `assets/js/survey.js`. Reuse an existing column id from `HEADERS` in `tools/academy-survey.gs` when you can (no redeploy needed); a brand-new id needs `HEADERS` updated and the owner to redeploy a new version (see §6, item 8) |
 | Add a nav page | Add it to `NAV` in `assets/js/main.js`. Give the new page `data-page="<name>"` and the same head/script tags as the other pages (current `?v=`) |
 | Colours / fonts | `:root` tokens at the top of `style.css`. Theme overrides are in later blocks. Keep Calibri |
 | Check the deploy | `gh api repos/knfaisal/insia-lab-website/pages`, and curl the live file for the new `v=` |

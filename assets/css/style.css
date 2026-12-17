@@ -1026,3 +1026,74 @@ textarea.sv-input { resize: vertical; min-height: 84px; }
 .sv .sv-err { color: var(--sv-bad); }
 .sv .sv-field.bad .sv-input, .sv .sv-field.bad .sv-chip span { border-color: var(--sv-bad); }
 .sv [hidden] { display: none !important; }
+
+/* v19b Survey in 2 pages + info strip (design.md §6q, step 94) */
+.sv-steps { grid-template-columns: repeat(2, 1fr); }
+.sv-info { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--rule); background: var(--card); max-width: 980px; }
+.sv-info li { padding: 14px 16px; display: grid; gap: 2px; }
+.sv-info li + li { border-left: 1px solid var(--rule); }
+.sv-info b { color: var(--blue); font-size: 1.02rem; }
+.sv-info span { color: var(--ink-2); font-size: .9rem; line-height: 1.4; }
+@media (max-width: 760px) {
+  .sv-info { grid-template-columns: 1fr 1fr; }
+  .sv-info li:nth-child(3) { border-left: 0; }
+  .sv-info li:nth-child(n+3) { border-top: 1px solid var(--rule); }
+}
+@media (max-width: 640px) {
+  .sv-steps { grid-template-columns: 1fr 1fr; justify-content: stretch; }
+  .sv-steps li, .sv-steps li.on { font-size: .76rem; gap: 6px; }
+}
+
+/* =========================================================
+   v20 Academy animated intro (design.md §6p, step 95)
+   ========================================================= */
+.acad-hero { --acad-comp: var(--amber); position: relative; overflow: hidden; min-height: min(760px, 88vh); display: flex; align-items: center; border-bottom: 1px solid var(--rule);
+  background: radial-gradient(900px 520px at 72% 30%, color-mix(in srgb, var(--blue) 18%, transparent), transparent 70%),
+    radial-gradient(700px 460px at 92% 85%, color-mix(in srgb, var(--acad-comp) 14%, transparent), transparent 70%), var(--paper); }
+.acad-live { background: var(--acad-comp) !important; animation-name: acad-ping-c !important; }
+@keyframes acad-ping-c { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acad-comp) 60%, transparent); } 80%, 100% { box-shadow: 0 0 0 10px transparent; } }
+.acad-rot-word { color: var(--acad-comp); }
+.acad-net { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.acad-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 82%, transparent) 38%, transparent 62%); }
+.acad-hero-in { position: relative; z-index: 1; padding: clamp(56px, 8vw, 110px) 0; }
+.acad-crumb { display: block; margin-bottom: 26px; }
+.acad-crumb a:hover { color: var(--blue); }
+.acad-kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 7px 14px 7px 12px; border: 1px solid var(--rule); border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 80%, transparent); font-weight: 700; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.acad-live { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 0 color-mix(in srgb, var(--blue) 60%, transparent); animation: acad-ping 1.8s infinite; }
+@keyframes acad-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--blue) 55%, transparent); } 80%, 100% { box-shadow: 0 0 0 10px transparent; } }
+.acad-title { font-size: clamp(3.2rem, 9vw, 7.2rem); line-height: .9; margin: 0 0 18px; }
+.acad-title span, .acad-title em { display: inline-block; }
+.acad-title em { color: var(--blue); position: relative; }
+.acad-title em::after { content: ""; position: absolute; left: 2px; right: 6px; bottom: -6px; height: 4px; background: var(--blue); transform: scaleX(0); transform-origin: left; }
+.acad-hero.go .acad-title em::after { animation: acad-draw .9s .75s var(--ease) forwards; }
+@keyframes acad-draw { to { transform: scaleX(1); } }
+.acad-rot { font-size: clamp(1.3rem, 2.6vw, 1.9rem); font-weight: 700; margin: 0 0 16px; color: var(--ink); }
+.acad-rot-box { display: inline-block; vertical-align: bottom; overflow: hidden; padding-bottom: 2px; }
+.acad-rot-word { display: inline-block; color: var(--blue); transition: transform .32s var(--ease), opacity .32s; }
+.acad-rot-word.out { transform: translateY(-70%); opacity: 0; }
+.acad-rot-word.enter { transform: translateY(70%); opacity: 0; transition: none; }
+.acad-hero-lede { max-width: 58ch; margin: 0; }
+.acad-hero .acad-cta { margin-top: 28px; }
+.acad-hero .dir-jump { margin-top: 26px; }
+.acad-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* entrance: each piece rises in after the one before */
+.acad-hero .a-in { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+.acad-hero.go .a-in { animation: acad-rise .8s var(--ease) forwards; animation-delay: calc(var(--d, 0) * 110ms + 80ms); }
+@keyframes acad-rise { to { opacity: 1; transform: none; filter: none; } }
+@media (max-width: 760px) {
+  .acad-hero { min-height: 0; }
+  .acad-hero::after { background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 55%, transparent), color-mix(in srgb, var(--paper) 88%, transparent)); }
+  .acad-hero .acad-cta .btn { flex: 1 1 100%; justify-content: center; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acad-hero .a-in, .acad-hero.go .a-in { opacity: 1; transform: none; filter: none; animation: none; }
+  .acad-hero .acad-title em::after { transform: none; animation: none; }
+  .acad-live { animation: none; }
+}
+.acad-hero .acad-rot-word { color: var(--acad-comp); }
+/* keep the text side calm: stronger fade behind the copy on wide screens */
+@media (min-width: 761px) {
+  .acad-hero::after { background: linear-gradient(90deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 94%, transparent) 44%, color-mix(in srgb, var(--paper) 40%, transparent) 64%, transparent 80%); }
+}
