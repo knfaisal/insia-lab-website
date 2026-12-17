@@ -53,8 +53,9 @@ def place(buf, x, at, gain=1.0):
     if i >= len(buf): return
     x = x[: len(buf) - i].copy()
     f_in, f_out = min(len(x), int(0.001 * SR)), min(len(x), int(0.006 * SR))   # no clicks at note edges
-    if f_in: x[:f_in] *= np.linspace(0, 1, f_in)
-    if f_out: x[-f_out:] *= np.linspace(1, 0, f_out)
+    shp = (lambda v: v[:, None]) if x.ndim == 2 else (lambda v: v)
+    if f_in: x[:f_in] *= shp(np.linspace(0, 1, f_in))
+    if f_out: x[-f_out:] *= shp(np.linspace(1, 0, f_out))
     if buf.ndim == 2 and x.ndim == 1: x = np.stack([x, x], 1)
     buf[i:i + len(x)] += x * gain
 
@@ -123,7 +124,51 @@ def reverb(x, secs=1.7, decay=0.45, seed=1):
     return np.stack([signal.fftconvolve(mono, ir[:, 0])[: len(mono)], signal.fftconvolve(mono, ir[:, 1])[: len(mono)]], 1)
 
 
-def compose(bars=8, cta_bar=6, path="music.wav"):
+# ---------- sound design one-shots for the promo (cue times come from promo.html window.SFX) ----------
+def sfx_shot(kind, i=0):
+    if kind == "tick":
+        n = int(0.03 * SR); t = np.arange(n) / SR
+        return (filt(rng.standard_normal(n), "highpass", 3000) * np.exp(-t / 0.002) * 0.6 + np.sin(2 * np.pi * 2200 * t) * np.exp(-t / 0.006) * 0.5) * 0.16
+    if kind == "click":
+        n = int(0.05 * SR); t = np.arange(n) / SR
+        return (filt(rng.standard_normal(n), "highpass", 2000) * np.exp(-t / 0.003) + np.sin(2 * np.pi * 1500 * t) * np.exp(-t / 0.012) * 0.6) * 0.2
+    if kind == "tap":
+        n = int(0.18 * SR); t = np.arange(n) / SR
+        return (filt(rng.standard_normal(n), "highpass", 2500) * np.exp(-t / 0.003) * 0.8 + np.sin(2 * np.pi * (180 + 300 * np.exp(-t / 0.01)) * t) * np.exp(-t / 0.05)) * 0.28
+    if kind == "pop":
+        n = int(0.12 * SR); t = np.arange(n) / SR
+        return np.sin(2 * np.pi * np.cumsum(320 + 500 * np.exp(-t / 0.015)) / SR) * np.exp(-t / 0.04) * 0.38
+    if kind == "blip":
+        n = int(0.07 * SR); t = np.arange(n) / SR
+        return np.sin(2 * np.pi * hz(76 + [0, 3, 5, 7, 10, 12][i % 6]) * t) * np.exp(-t / 0.02) * 0.13
+    if kind == "thump":
+        n = int(0.22 * SR); t = np.arange(n) / SR
+        return (np.sin(2 * np.pi * (70 + 60 * np.exp(-t / 0.02)) * t) * np.exp(-t / 0.07) + filt(rng.standard_normal(n), "bandpass", [400, 2500]) * np.exp(-t / 0.03) * 0.4) * 0.5
+    if kind == "hit":
+        n = int(0.7 * SR); t = np.arange(n) / SR
+        sub = np.sin(2 * np.pi * (48 + 70 * np.exp(-t / 0.03)) * t) * np.exp(-t / 0.22)
+        crack = filt(rng.standard_normal(n), "lowpass", 5000) * np.exp(-t / 0.05) * 0.7
+        return np.tanh((sub + crack) * 1.6) * 0.75
+    if kind == "whoosh":
+        n = int(0.42 * SR); t = np.arange(n) / SR; p = t / (n / SR)
+        nz = rng.standard_normal(n)
+        bands = [filt(nz, "bandpass", [f, f * 2.2]) for f in (300, 800, 2000, 4500)]
+        pos = p * 3                                           # 0..3 across the four bands
+        sweep = sum(bd * np.clip(1 - np.abs(pos - j), 0, 1) for j, bd in enumerate(bands))
+        env = np.sin(np.pi * np.clip(p / 0.9, 0, 1)) ** 2 * (p < 0.9)
+        w = sweep * env * 1.5
+        return np.stack([w * (1 - p * 0.7), w * (0.3 + p * 0.7)], 1)
+    return np.zeros(1)
+
+
+def place_sfx(buf, cues):
+    counts = {}
+    for at, kind in cues:
+        i = counts.get(kind, 0); counts[kind] = i + 1
+        place(buf, sfx_shot(kind, i), at, 1.0)
+
+
+def compose(bars=8, cta_bar=6, path="music.wav", sfx=None):
     L = bars * BAR
     TAIL = 2.5
     N = int((L + TAIL) * SR)
@@ -191,6 +236,9 @@ def compose(bars=8, cta_bar=6, path="music.wav"):
     pads[:, 1] = np.roll(pads[:, 1], int(0.012 * SR))
 
     mix = drums * 0.95 + bass * 1.0 + pads * 1.0 + arp * 0.75 + fx * 0.9
+    if sfx:                               # sound design sits on top; music steps back a little
+        sb = np.zeros((N, 2)); place_sfx(sb, sfx)
+        mix = mix * 0.82 + sb * 1.25
     wet = reverb(pads * 0.6 + arp * 0.5 + drums * 0.12 + fx * 0.5)
     mix = mix + wet * 0.35
 

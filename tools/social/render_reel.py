@@ -18,7 +18,12 @@ OUT = ROOT / "Social" / "INSIA-Academy"
 OUT.mkdir(parents=True, exist_ok=True)
 FFMPEG = shutil.which("ffmpeg") or r"C:\Program Files\KMPlayer 64X\LAVFilters64\ffmpeg.exe"
 FPS, XF = 60, 0.5                      # 60 fps; last 0.5 s crossfades into the opening frame
-VERSIONS = {15: (8, 6), 11: (6, 4)}    # name: (bars, call-to-action bar)
+SPECS = {   # page, bars, call-to-action bar, output name, cover time
+    "15": dict(page="reel.html?len=15", bars=8, cta=6, out="reel-15s", cover=0.9),
+    "11": dict(page="reel.html?len=11", bars=6, cta=4, out="reel-11s", cover=0.9),
+    "promo": dict(page="promo.html", bars=8, cta=6, out="promo-15s", cover=1.35),
+}
+VERSIONS = {15: (8, 6), 11: (6, 4)}    # kept for callers of grab_cover
 
 
 def grab(pg):
@@ -26,14 +31,21 @@ def grab(pg):
     return cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR)
 
 
-def render(name, browser):
-    bars, cta = VERSIONS[name]
-    L = bars * BAR
-    wav = OUT / f"_music-{name}.wav"
-    compose(bars, cta, str(wav))
+def open_page(browser, spec):
     pg = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=1)
-    pg.goto(f"{(HERE / 'reel.html').as_uri()}?len={name}")
+    pg.goto((HERE / spec["page"].split("?")[0]).as_uri() + ("?" + spec["page"].split("?")[1] if "?" in spec["page"] else ""))
     pg.evaluate("window.ready")
+    return pg
+
+
+def render(key, browser):
+    spec = SPECS[str(key)]
+    bars, cta = spec["bars"], spec["cta"]
+    L = bars * BAR
+    pg = open_page(browser, spec)
+    sfx = pg.evaluate("window.SFX || null")              # sound-design cues defined next to the visuals
+    wav = OUT / f"_music-{spec['out']}.wav"
+    compose(bars, cta, str(wav), sfx=sfx)
 
     nx = int(XF * FPS)
     pre = []                            # frames at t = -0.5 ... -1/60: what the loop flows back into
@@ -41,7 +53,7 @@ def render(name, browser):
         pg.evaluate(f"renderAt({-XF + k / FPS})"); pre.append(grab(pg).astype(np.float32))
 
     n = int(round(L * FPS))
-    mp4 = OUT / f"reel-{'15s' if name == 15 else '11s'}-1080x1920.mp4"
+    mp4 = OUT / f"{spec['out']}-1080x1920.mp4"
     ff = subprocess.Popen([FFMPEG, "-y", "-loglevel", "error",
                            "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1080x1920", "-r", str(FPS), "-i", "-",
                            "-i", str(wav),
@@ -57,13 +69,12 @@ def render(name, browser):
             a = (k + 1) / nx; a = a * a * (3 - 2 * a)
             f = (f.astype(np.float32) * (1 - a) + pre[k] * a).astype(np.uint8)
         ff.stdin.write(f.tobytes())
-        if i in (0, int(0.6 * FPS), int(2.4 * FPS), int((cta * BAR + 1.6) * FPS), n - 1):
-            cv2.imwrite(str(OUT / f"_check-{name}-{i:04d}.png"), f)
     ff.stdin.close(); ff.wait()
     pg.close()
-    if i == n - 1:
-        cv2.imwrite(str(OUT / f"reel-{'15s' if name == 15 else '11s'}-cover.png"), grab_cover(browser, name, cta))
-    print(f"reel {mp4.name}: {L:.2f}s, {n} frames, {mp4.stat().st_size // 1024} KB")
+    pg = open_page(browser, spec); pg.evaluate(f"renderAt({spec['cover']})")
+    cv2.imwrite(str(OUT / f"{spec['out']}-cover.png"), grab(pg)); pg.close()
+    wav.replace(OUT / f"music-{spec['out']}.wav")
+    print(f"{mp4.name}: {L:.2f}s, {n} frames, {mp4.stat().st_size // 1024} KB")
 
 
 def grab_cover(browser, name, cta):
@@ -75,7 +86,7 @@ def grab_cover(browser, name, cta):
 
 
 if __name__ == "__main__":
-    which = [int(a) for a in sys.argv[1:]] or [15, 11]
+    which = sys.argv[1:] or ["15", "11"]
     with sync_playwright() as p:
         b = p.chromium.launch(channel="msedge")
         for v in which:
