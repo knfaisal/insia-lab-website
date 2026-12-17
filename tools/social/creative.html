@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>INSIA Academy creative</title>
+<!-- Renders every INSIA Academy social creative (video frames + posters).
+     Driven by tools/social/render.py through query params:
+       w, h     canvas size in px
+       mode     video | poster
+       theme    dark | light
+       qr       1 to show the QR card (qr.png beside this file)
+     Deterministic: seeded random + fixed-step simulation, so a frame at time t is always the same. -->
+<style>
+  :root { --paper:#000; --ink:#fff; --ink2:#C9CCD8; --muted:#8C91A3; --acc:#5B7BFF; --comp:#FFDB47; --rule:rgba(255,255,255,.16); --u:1px; }
+  :root.light { --paper:#FFFFFF; --ink:#111111; --ink2:#333640; --muted:#6A6E7A; --acc:#2442C9; --comp:#B88A00; --rule:rgba(0,0,0,.14); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { background:var(--paper); overflow:hidden; }
+  body { font-family:Calibri, sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; }
+  #stage { position:relative; overflow:hidden; background:
+      radial-gradient(calc(var(--u)*900) calc(var(--u)*700) at 85% 12%, color-mix(in srgb, var(--acc) 26%, transparent), transparent 70%),
+      radial-gradient(calc(var(--u)*800) calc(var(--u)*640) at 10% 96%, color-mix(in srgb, var(--comp) 16%, transparent), transparent 70%),
+      var(--paper); }
+  canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .veil { position:absolute; inset:0; pointer-events:none; }
+  .safe { position:absolute; display:flex; flex-direction:column; }
+  .brand { display:flex; align-items:center; gap:calc(var(--u)*18); font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--ink); }
+  .brand svg { flex:none; }
+  .brand small { display:block; letter-spacing:.16em; color:var(--muted); font-weight:700; }
+  h1 { font-weight:700; line-height:.92; letter-spacing:-.02em; }
+  h1 span { display:block; }
+  h1 em, .link em { font-style:normal; color:var(--acc); }
+  h1 em.c { color:var(--comp); }
+  .sub { color:var(--ink2); line-height:1.3; }
+  .cohorts { list-style:none; display:grid; }
+  .cohorts li { display:grid; align-items:baseline; border-top:1px solid var(--rule); }
+  .cohorts li:last-child { border-bottom:1px solid var(--rule); }
+  .cohorts b { color:var(--comp); font-weight:700; letter-spacing:.06em; }
+  .cohorts strong { display:block; font-weight:700; line-height:1.05; }
+  .cohorts span { display:block; color:var(--ink2); }
+  .facts { color:var(--muted); font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+  .facts i { font-style:normal; color:var(--comp); padding:0 .5em; }
+  .ask { font-weight:700; line-height:1; }
+  .pill { display:inline-flex; align-items:center; gap:.5em; align-self:flex-start; font-weight:700; background:var(--acc); color:#fff; border-radius:999px; }
+  .pill .dot { width:.42em; height:.42em; border-radius:50%; background:var(--comp); box-shadow:0 0 0 .18em color-mix(in srgb, var(--comp) 35%, transparent); }
+  .link { font-weight:700; letter-spacing:-.01em; }
+  .qrcard { display:none; align-items:center; background:#fff; color:#111; border-radius:calc(var(--u)*18); }
+  .qrcard img { image-rendering:pixelated; display:block; }
+  .qrcard p { font-weight:700; line-height:1.15; }
+  body.qr .qrcard { display:flex; }
+
+  /* ---------- TALL (1080x1920 video + story) ---------- */
+  .tall .safe { left:calc(var(--u)*76); right:calc(var(--u)*96); top:calc(var(--u)*230); bottom:calc(var(--u)*460); }
+  .tall .brand { font-size:calc(var(--u)*34); }
+  .tall .brand svg { width:calc(var(--u)*58); height:calc(var(--u)*58); }
+  .tall .brand small { font-size:calc(var(--u)*22); margin-top:4px; }
+  .tall h1 { font-size:calc(var(--u)*168); }
+  .tall .sub { font-size:calc(var(--u)*44); margin-top:calc(var(--u)*34); max-width:16em; }
+  .tall .cohorts li { grid-template-columns:calc(var(--u)*92) 1fr; padding:calc(var(--u)*26) 0; }
+  .tall .cohorts b { font-size:calc(var(--u)*40); }
+  .tall .cohorts strong { font-size:calc(var(--u)*82); }
+  .tall .cohorts span { font-size:calc(var(--u)*38); margin-top:6px; }
+  .tall .facts { font-size:calc(var(--u)*28); margin-top:calc(var(--u)*34); }
+  .tall .ask { font-size:calc(var(--u)*124); }
+  .tall .pill { font-size:calc(var(--u)*48); padding:calc(var(--u)*22) calc(var(--u)*40); margin-top:calc(var(--u)*44); }
+  .tall .link { font-size:calc(var(--u)*86); margin-top:calc(var(--u)*40); }
+  .tall .qrcard { gap:calc(var(--u)*26); padding:calc(var(--u)*22); margin-top:calc(var(--u)*44); align-self:flex-start; }
+  .tall .qrcard img { width:calc(var(--u)*230); height:calc(var(--u)*230); }
+  .tall .qrcard p { font-size:calc(var(--u)*36); max-width:7em; }
+  /* video: scenes share one area in the middle of the safe zone */
+  .video .scenes { position:relative; flex:1; }
+  .video .scene { position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; }
+  /* poster (story): everything stacked */
+  .poster.tall .scenes { flex:1; display:flex; flex-direction:column; justify-content:space-between; padding-top:calc(var(--u)*70); }
+  .poster.tall h1 { font-size:calc(var(--u)*150); }
+  .poster.tall .cohorts strong { font-size:calc(var(--u)*62); }
+  .poster.tall .cohorts span { font-size:calc(var(--u)*32); }
+  .poster.tall .cohorts li { padding:calc(var(--u)*18) 0; }
+  .poster.tall .ask { font-size:calc(var(--u)*76); }
+  .poster.tall .pill { margin-top:calc(var(--u)*26); font-size:calc(var(--u)*42); }
+  .poster.tall .link { font-size:calc(var(--u)*74); margin-top:calc(var(--u)*24); }
+  .poster.tall .sub { font-size:calc(var(--u)*40); }
+  .poster .s3 { margin-top:calc(var(--u)*44); }
+  .poster.square .s3 { margin-top:calc(var(--u)*20); }
+
+  /* ---------- PORTRAIT (1080x1350, A4 print) and SQUARE (1080x1080) ---------- */
+  .port .safe, .square .safe { left:calc(var(--u)*80); right:calc(var(--u)*80); top:calc(var(--u)*76); bottom:calc(var(--u)*76); }
+  .port .brand, .square .brand { font-size:calc(var(--u)*28); }
+  .port .brand svg, .square .brand svg { width:calc(var(--u)*50); height:calc(var(--u)*50); }
+  .port .brand small, .square .brand small { font-size:calc(var(--u)*19); margin-top:3px; }
+  .port .scenes, .square .scenes { flex:1; display:flex; flex-direction:column; justify-content:space-between; padding-top:calc(var(--u)*56); }
+  .port h1 { font-size:calc(var(--u)*138); }
+  .square h1 { font-size:calc(var(--u)*112); }
+  .square .cohorts span { display:none; }
+  .square .cohorts li { grid-template-columns:calc(var(--u)*64) 1fr !important; }
+  .square .sub { font-size:calc(var(--u)*30) !important; }
+  .port .sub, .square .sub { font-size:calc(var(--u)*34); margin-top:calc(var(--u)*22); max-width:19em; }
+  .port .cohorts li, .square .cohorts li { grid-template-columns:calc(var(--u)*70) 1fr; padding:calc(var(--u)*16) 0; }
+  .square .cohorts li { grid-template-columns:calc(var(--u)*64) 1fr auto; padding:calc(var(--u)*13) 0; }
+  .port .cohorts b, .square .cohorts b { font-size:calc(var(--u)*30); }
+  .port .cohorts strong { font-size:calc(var(--u)*54); }
+  .square .cohorts strong { font-size:calc(var(--u)*46); }
+  .port .cohorts span { font-size:calc(var(--u)*29); margin-top:2px; }
+  .square .cohorts span { font-size:calc(var(--u)*26); text-align:right; }
+  .port .facts, .square .facts { font-size:calc(var(--u)*21); margin-top:calc(var(--u)*20); }
+  .port .s3, .square .s3 { display:flex; flex-direction:column; }
+  .port .ctarow, .square .ctarow { display:flex; align-items:flex-end; justify-content:space-between; gap:calc(var(--u)*24); }
+  .port .ask, .square .ask { font-size:calc(var(--u)*50); }
+  .port .pill, .square .pill { font-size:calc(var(--u)*34); padding:calc(var(--u)*16) calc(var(--u)*30); margin-top:calc(var(--u)*18); }
+  .port .link { font-size:calc(var(--u)*64); margin-top:calc(var(--u)*16); }
+  .square .link { font-size:calc(var(--u)*54); margin-top:calc(var(--u)*12); }
+  .port .qrcard, .square .qrcard { gap:calc(var(--u)*18); padding:calc(var(--u)*16); flex:none; }
+  .port .qrcard img, .square .qrcard img { width:calc(var(--u)*200); height:calc(var(--u)*200); }
+  .port .qrcard p, .square .qrcard p { font-size:calc(var(--u)*26); max-width:6em; }
+
+  /* ---------- WIDE (1200x628 link post, 1640x624 Facebook cover) ---------- */
+  .wide .safe { left:calc(var(--u)*64); top:calc(var(--u)*56); bottom:calc(var(--u)*56); width:calc(var(--W) * .62); }
+  .wide .brand { font-size:calc(var(--u)*20); }
+  .wide .brand svg { width:calc(var(--u)*38); height:calc(var(--u)*38); }
+  .wide .brand small { font-size:calc(var(--u)*14); margin-top:2px; }
+  .wide .scenes { flex:1; display:flex; flex-direction:column; justify-content:space-between; padding-top:calc(var(--u)*26); }
+  .wide h1 { font-size:calc(var(--u)*92); }
+  .wide .sub { font-size:calc(var(--u)*24); margin-top:calc(var(--u)*14); max-width:22em; }
+  .wide .s2 { display:none; }
+  .wide .ctarow { display:flex; align-items:center; gap:calc(var(--u)*22); flex-wrap:wrap; }
+  .wide .ask { display:none; }
+  .wide .pill { font-size:calc(var(--u)*24); padding:calc(var(--u)*12) calc(var(--u)*22); margin-top:0; }
+  .wide .link { font-size:calc(var(--u)*40); }
+  .wide .cohorts-mini { display:flex; gap:calc(var(--u)*10); flex-wrap:wrap; margin-top:calc(var(--u)*18); }
+
+  /* ---------- ULTRA-WIDE (1584x396 LinkedIn banner): text on the right, clear of the profile photo ---------- */
+  .ultra .safe { right:calc(var(--u)*56); top:calc(var(--u)*44); bottom:calc(var(--u)*44); width:calc(var(--W) * .52); }
+  .ultra .brand { font-size:calc(var(--u)*17); }
+  .ultra .brand svg { width:calc(var(--u)*32); height:calc(var(--u)*32); }
+  .ultra .brand small { font-size:calc(var(--u)*12); }
+  .ultra .scenes { flex:1; display:flex; flex-direction:column; justify-content:space-between; padding-top:calc(var(--u)*14); }
+  .ultra h1 { font-size:calc(var(--u)*70); }
+  .ultra h1 span { display:inline; }
+  .ultra h1 span + span::before { content:" "; }
+  .ultra .scenes { justify-content:center !important; gap:calc(var(--u)*26); }
+  .ultra .s1 { margin-top:0; }
+  .ultra .sub, .ultra .s2, .ultra .ask { display:none; }
+  .ultra .ctarow { display:flex; align-items:center; gap:calc(var(--u)*18); }
+  .ultra .pill { font-size:calc(var(--u)*19); padding:calc(var(--u)*10) calc(var(--u)*18); margin-top:0; }
+  .ultra .link { font-size:calc(var(--u)*32); }
+  /* Facebook cover: profile photo sits bottom-left on desktop and phones crop ~270px per side, so text goes centre-right */
+  .cover .safe { left:auto; right:calc(var(--W) * .17); width:calc(var(--W) * .5); }
+  .cohorts-mini { display:none; }
+  .cohorts-mini span { font-weight:700; font-size:calc(var(--u)*18); padding:calc(var(--u)*7) calc(var(--u)*14); border:1px solid var(--rule); border-radius:999px; color:var(--ink2); background:color-mix(in srgb, var(--paper) 70%, transparent); }
+  .cohorts-mini b { color:var(--comp); margin-right:.4em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="net"></canvas>
+  <div class="veil" id="veil"></div>
+  <div class="safe">
+    <div class="brand" id="brand">
+      <svg viewBox="0 0 1000 1000" aria-hidden="true"><rect x="41" y="41" width="305" height="305" fill="var(--acc)"/><path d="M386 41H949V949H643V346H386Z" fill="currentColor"/><rect x="41" y="386" width="305" height="563" fill="currentColor"/></svg>
+      <div>INSIA Academy<small>by INSIA Lab · Dhaka</small></div>
+    </div>
+    <div class="scenes">
+      <div class="scene s1" id="s1">
+        <h1><span id="l1">Learn AI</span><span id="l2">by <em>building it.</em></span></h1>
+        <p class="sub" id="sub">Three hands-on cohorts, from deep learning to your first research paper.</p>
+        <div class="cohorts-mini"><span><b>01</b>Neural Foundry</span><span><b>02</b>Attention &amp; Beyond</span><span><b>03</b>Paper Studio</span></div>
+      </div>
+      <div class="scene s2" id="s2">
+        <ol class="cohorts">
+          <li id="c1"><b>01</b><div><strong>Neural Foundry</strong><span>Deep learning foundations</span></div></li>
+          <li id="c2"><b>02</b><div><strong>Attention &amp; Beyond</strong><span>Transformers, LLMs, GenAI</span></div></li>
+          <li id="c3"><b>03</b><div><strong>Paper Studio</strong><span>Your first research paper</span></div></li>
+        </ol>
+        <p class="facts" id="facts">8 classes each<i>·</i>Hands-on labs<i>·</i>Small groups</p>
+      </div>
+      <div class="scene s3" id="s3">
+        <p class="ask" id="ask">Shape your cohort.</p>
+        <div class="ctarow">
+          <div>
+            <p class="pill" id="pill"><span class="dot"></span>Take the 2-minute survey</p>
+            <p class="link" id="link">insia-lab.com/<em>join</em></p>
+          </div>
+          <div class="qrcard"><img src="qr.png" alt=""><p>Scan to take the survey</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const W = +q.get("w") || 1080, H = +q.get("h") || 1920, MODE = q.get("mode") || "video", THEME = q.get("theme") || "dark";
+  if (THEME === "light") document.documentElement.classList.add("light");
+  if (q.get("qr") === "1") document.body.classList.add("qr");
+  if (q.get("cover") === "1") document.body.classList.add("cover");
+  const ar = H / W;
+  const layout = ar >= 1.55 ? "tall" : ar >= 1.2 ? "port" : ar >= 0.85 ? "square" : W / H > 3 ? "ultra" : "wide";
+  const u = layout === "wide" ? H / 628 : layout === "ultra" ? H / 396 : W / 1080;
+  document.body.classList.add(layout, MODE);
+  const st = document.getElementById("stage");
+  st.style.width = W + "px"; st.style.height = H + "px";
+  document.documentElement.style.setProperty("--u", u + "px");
+  document.documentElement.style.setProperty("--W", W + "px");
+
+  /* readability veil behind the copy */
+  const veil = document.getElementById("veil"), P = "var(--paper)";
+  const mix = a => `color-mix(in srgb, var(--paper) ${a}%, transparent)`;
+  veil.style.background = layout === "tall"
+    ? `linear-gradient(180deg, ${mix(5)} 0%, ${mix(62)} 22%, ${mix(72)} 50%, ${mix(62)} 76%, ${mix(10)} 100%)`
+    : layout === "ultra" || q.get("cover") === "1" ? `linear-gradient(270deg, ${P} 0%, ${mix(92)} 44%, ${mix(40)} 62%, transparent 78%)`
+    : layout === "wide" ? `linear-gradient(90deg, ${P} 0%, ${mix(92)} 46%, ${mix(40)} 64%, transparent 80%)`
+    : `linear-gradient(180deg, ${mix(25)} 0%, ${mix(66)} 30%, ${mix(70)} 70%, ${mix(40)} 100%)`;
+
+  /* ---------- deterministic neural network ---------- */
+  let seed = 7; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const cv = document.getElementById("net"), ctx = cv.getContext("2d");
+  cv.width = W; cv.height = H;
+  const cs = getComputedStyle(document.documentElement);
+  const toRGB = c => { ctx.fillStyle = "#000"; ctx.fillStyle = c; const h = ctx.fillStyle; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
+  const ACC = toRGB(cs.getPropertyValue("--acc").trim()), COMP = toRGB(cs.getPropertyValue("--comp").trim()), INK = toRGB(cs.getPropertyValue("--ink").trim());
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const vertical = layout === "tall" || layout === "port" || layout === "square";
+  const SIZES = vertical ? [5, 7, 8, 8, 8, 7, 5] : [4, 6, 7, 7, 6, 4];
+  const nodes = [], layers = [];
+  const isCover = q.get("cover") === "1";
+  const span0 = layout === "ultra" || isCover ? [0.03, 0.46] : layout === "wide" ? [0.5, 0.97] : [0.05, 0.95];
+  SIZES.forEach((n, li) => {
+    const f = li / (SIZES.length - 1), ids = [];
+    for (let j = 0; j < n; j++) {
+      const g = (j + 0.5) / n;
+      let x, y;
+      if (vertical) { y = H * (span0[0] + (span0[1] - span0[0]) * f); x = W * (0.07 + 0.86 * g) + (li % 2 ? 18 : -18) * u; }
+      else { x = W * (span0[0] + (span0[1] - span0[0]) * f); y = H * (0.1 + 0.8 * g) + (li % 2 ? 10 : -10) * u; }
+      ids.push(nodes.length); nodes.push({ bx: x, by: y, x, y, ph: rnd() * 6.28, glow: 0, col: ACC, li });
+    }
+    layers.push(ids);
+  });
+  let pulses = [], born = [], simT = 0, acc = 0, flip = 0;
+  const pick = a => a[(rnd() * a.length) | 0];
+  const fire = (from, k) => { const L = nodes[from].li; if (L >= layers.length - 1 || pulses.length + born.length > 200) return;
+    born.push({ a: from, b: pick(layers[L + 1]), t: 0, v: 0.032 + rnd() * 0.03, k: k == null ? (flip++ % 2) : k }); };
+  function step() {                         /* one 1/60 s step */
+    simT += 1 / 60; acc += 1 / 60;
+    while (acc > 0.085) { acc -= 0.085; fire(pick(layers[0])); if (rnd() < 0.6) fire(pick(layers[0])); }
+    const kept = pulses.filter(p => { p.t += p.v;
+      if (p.t >= 1) { const B = nodes[p.b]; B.glow = 1; B.col = p.k ? COMP : ACC; if (rnd() < 0.86) fire(p.b, p.k); if (rnd() < 0.35) fire(p.b, 1 - p.k); return false; }
+      return true; });
+    pulses = kept.concat(born); born = [];
+    nodes.forEach(n => { n.glow *= 0.92; n.x = n.bx + Math.sin(simT * 0.9 + n.ph) * 3 * u; n.y = n.by + Math.cos(simT * 0.8 + n.ph) * 4 * u; });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = Math.max(1, u); ctx.strokeStyle = rgba(INK, 0.07); ctx.beginPath();
+    for (let L = 0; L < layers.length - 1; L++) for (const a of layers[L]) for (const b of layers[L + 1]) { ctx.moveTo(nodes[a].x, nodes[a].y); ctx.lineTo(nodes[b].x, nodes[b].y); }
+    ctx.stroke();
+    for (const p of pulses) {
+      const A = nodes[p.a], B = nodes[p.b], t = Math.min(p.t, 1), t0 = Math.max(0, t - 0.3), col = p.k ? COMP : ACC;
+      const sx = A.x + (B.x - A.x) * t0, sy = A.y + (B.y - A.y) * t0, hx = A.x + (B.x - A.x) * t, hy = A.y + (B.y - A.y) * t;
+      const g = ctx.createLinearGradient(sx, sy, hx, hy); g.addColorStop(0, rgba(col, 0)); g.addColorStop(1, rgba(col, 0.95));
+      ctx.strokeStyle = g; ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(hx, hy); ctx.stroke();
+      ctx.fillStyle = rgba(col, 0.22); ctx.beginPath(); ctx.arc(hx, hy, 8 * u, 0, 6.283); ctx.fill();
+      ctx.fillStyle = rgba(col, 1); ctx.beginPath(); ctx.arc(hx, hy, 3.2 * u, 0, 6.283); ctx.fill();
+    }
+    for (const n of nodes) {
+      if (n.glow > 0.03) { ctx.fillStyle = rgba(n.col, 0.25 * n.glow); ctx.beginPath(); ctx.arc(n.x, n.y, (6 + 16 * n.glow) * u, 0, 6.283); ctx.fill(); }
+      ctx.fillStyle = n.glow > 0.06 ? rgba(n.col, 0.6 + 0.4 * n.glow) : rgba(INK, 0.32);
+      ctx.beginPath(); ctx.arc(n.x, n.y, (3.6 + 2 * n.glow) * u, 0, 6.283); ctx.fill();
+    }
+  }
+
+  /* ---------- timeline (video) ---------- */
+  const $ = id => document.getElementById(id);
+  const ease = x => 1 - Math.pow(1 - x, 3);
+  const clamp = x => Math.max(0, Math.min(1, x));
+  function show(el, t, start, dur, dy = 46) {   /* entrance: rise + fade + unblur */
+    const p = ease(clamp((t - start) / dur));
+    el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dy * u}px)`; el.style.filter = p < 1 ? `blur(${(1 - p) * 8 * u}px)` : "none";
+  }
+  function scene(el, t, inAt, outAt) {           /* whole scene exits up */
+    if (outAt == null) { el.style.opacity = 1; return; }
+    const p = ease(clamp((t - outAt) / 0.3));
+    el.style.opacity = t < inAt ? 0 : 1 - p;
+    el.style.transform = `translateY(calc(-50% - ${p * 70 * u}px))`;
+  }
+  function frame(t) {                            /* 0-1.7 hook · 1.95-3.0 cohorts · 3.3-5.0 call to action (held ~0.9 s) */
+    show($("brand"), t, -0.3, 0.3, 24);          /* already on screen at frame 0 */
+    scene($("s1"), t, 0, 1.6); show($("l1"), t, -0.12, 0.3); show($("l2"), t, 0.02, 0.36); show($("sub"), t, 0.4, 0.45, 30);
+    scene($("s2"), t, 1.9, 3.0); show($("c1"), t, 1.92, 0.38); show($("c2"), t, 2.06, 0.38); show($("c3"), t, 2.2, 0.38); show($("facts"), t, 2.4, 0.35, 24);
+    scene($("s3"), t, 3.28, null); show($("ask"), t, 3.3, 0.4); show($("pill"), t, 3.48, 0.38, 34); show($("link"), t, 3.64, 0.42, 34);
+  }
+  window.renderAt = t => {            /* advance the simulation to time t (call with increasing t), draw, and lay out text */
+    while (simT < t + 0.7) step();     /* 0.7 s head start so frame 0 is already alive */
+    draw();
+    if (MODE === "video") frame(t);
+    return true;
+  };
+  window.ready = document.fonts.ready.then(() => true);
+})();
+</script>
+</body>
+</html>
