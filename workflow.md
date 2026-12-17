@@ -1,7 +1,7 @@
 # INSIA Lab website: workflow and handover
 
 **Read this first.** It is the handover for any new Claude session working on this project: what the project is, how the owner likes to work, everything done so far, and what is still open.
-**Last updated:** 2026-12-17 (after work-log step 96, cache `v=64`).
+**Last updated:** 2026-12-17 (after work-log step 97, cache `v=64`).
 **More detail:** [design.md](design.md) has the full design history: sections §1–§6q plus a numbered work log (steps 1–92). This file summarises it and adds the working rules.
 
 ---
@@ -35,6 +35,7 @@
 | `assets/img/team/` | Member photos: 720×900 WebP, 4:5, quality 80, cropped to head and shoulders |
 | `join.html` | Short link **insia-lab.com/join** → the survey. Used on every social post and poster |
 | `tools/social/creative.html`, `tools/social/render.py` | Social creatives template + renderer: `python tools/social/render.py [posters\|video]`. Writes to `Social/INSIA-Academy/` |
+| `tools/social/reel.html`, `tools/social/music.py`, `tools/social/render_reel.py` | Beat-synced reels with an original soundtrack: `python tools/social/render_reel.py [15] [11]` (about 4 min). Needs ffmpeg; uses KMPlayer's bundled `ffmpeg.exe` if none is on PATH |
 | `tools/academy-survey.gs` | Google Apps Script that writes survey answers to the owner's Google Sheet |
 | `tools/serve.py`, `tools/make_*.py`, `tools/layout-audit.js` | Local server, hero-art generators, layout audit |
 | `design.md` | Design decisions + numbered work log. **Add a row for every change** |
@@ -62,7 +63,7 @@
    ```bash
    grep -rl "v=64" --include=*.html . | grep -v -e Theme -e screenshots -e "New Members" -e "Course AAI" | xargs sed -i 's/?v=64/?v=65/g'
    ```
-4. **Log it** in design.md: a new work-log row `| 97 | | **Owner: …** what changed. Cache v=… |` after the last row (rows sit around line 230), plus a § section for anything big.
+4. **Log it** in design.md: a new work-log row `| 98 | | **Owner: …** what changed. Cache v=… |` after the last row (rows sit around line 230), plus a § section for anything big.
 5. **Commit** with a short message ending in
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
 6. **Push:** `git pull --rebase -q && git push -q`. Always pull first, because GitHub sometimes auto-commits `CNAME`. The internet here sometimes drops; retry in a loop, or in the background.
@@ -139,6 +140,7 @@ The owner's requests, close to their words, and what was done. Earlier sessions 
 | 19 | Sent the web-app `/exec` URL | Connected `ENDPOINT`; 3 test rows sent and confirmed by the owner ("rows are there"); send-speed fix | 91–92 |
 | 20 | "Make a workflow.md … so another Claude session can continue" | This file | 93 |
 | 21 | "Neural Foundry 1–4 good; 5th attention, 6th sequence modelling, 7th segmentation, 8th project … survey too redundant, 2 pages, don't ask what money they want, but give the necessary information" | Classes reordered; survey cut to 2 pages with an info strip; fee question removed | 94 |
+| 24 | "Add proper music, open and closed loop hook + attention, 10–15 second videos … top high quality reel fully engineered to make people click" | 15 s and 11 s reels at 60 fps with an original beat-synced track, open-loop hook, seamless loop, hook covers, click-focused captions | 97 |
 | 23 | "Make a 5 second shorts … posters and banners … captions … final link" (+ links to three skill repos) | `insia-lab.com/join`; 5-second short, 8 posters/banners and captions in `Social/INSIA-Academy/` | 96 |
 | 22 | "Give a cool animated style intro to academy at top. No preview now, it will be live" + "bg rapid neurons, complementary colouring for every scenario" | Animated neural-network hero with rapid pulses in accent + complementary colours for every theme; Preview note removed | 95 |
 
