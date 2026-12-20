@@ -22,6 +22,8 @@ SPECS = {   # page, bars, call-to-action bar, output name, cover time
     "15": dict(page="reel.html?len=15", bars=8, cta=6, out="reel-15s", cover=0.9),
     "11": dict(page="reel.html?len=11", bars=6, cta=4, out="reel-11s", cover=0.9),
     "promo": dict(page="promo.html", bars=8, cta=6, out="promo-15s", cover=1.35),
+    # v2: face-free, 140 BPM trap/future-bass track (music2.py) + camera effects (vfx.py)
+    "promo2": dict(page="promo2.html", bars=8, cta=7, out="promo-v2-14s", cover=1.3, music="music2", bar=4 * 60 / 140, crf=18, xf=0.25),
 }
 VERSIONS = {15: (8, 6), 11: (6, 4)}    # kept for callers of grab_cover
 
@@ -41,29 +43,35 @@ def open_page(browser, spec):
 def render(key, browser):
     spec = SPECS[str(key)]
     bars, cta = spec["bars"], spec["cta"]
-    L = bars * BAR
+    L = bars * spec.get("bar", BAR)
     pg = open_page(browser, spec)
     sfx = pg.evaluate("window.SFX || null")              # sound-design cues defined next to the visuals
+    cues = pg.evaluate("window.VFX || []")               # camera effects, applied per frame
     wav = OUT / f"_music-{spec['out']}.wav"
-    compose(bars, cta, str(wav), sfx=sfx)
+    if spec.get("music") == "music2":
+        import music2; music2.compose(str(wav), sfx=sfx, bars=bars)
+    else:
+        compose(bars, cta, str(wav), sfx=sfx)
+    import vfx
+    post = (lambda f, t, i: vfx.apply(f, t, cues, i)) if spec.get("music") == "music2" else (lambda f, t, i: f)
 
-    nx = int(XF * FPS)
+    xf = spec.get("xf", XF); nx = int(xf * FPS)
     pre = []                            # frames at t = -0.5 ... -1/60: what the loop flows back into
     for k in range(nx):
-        pg.evaluate(f"renderAt({-XF + k / FPS})"); pre.append(grab(pg).astype(np.float32))
+        tp = -xf + k / FPS; pg.evaluate(f"renderAt({tp})"); pre.append(post(grab(pg), tp, 100000 + k).astype(np.float32))
 
     n = int(round(L * FPS))
     mp4 = OUT / f"{spec['out']}-1080x1920.mp4"
     ff = subprocess.Popen([FFMPEG, "-y", "-loglevel", "error",
                            "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1080x1920", "-r", str(FPS), "-i", "-",
                            "-i", str(wav),
-                           "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-profile:v", "high", "-pix_fmt", "yuv420p",
+                           "-c:v", "libx264", "-preset", "slow", "-crf", str(spec.get("crf", 15)), "-profile:v", "high", "-pix_fmt", "yuv420p",
                            "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", str(mp4)],
                           stdin=subprocess.PIPE)
     for i in range(n):
         t = i / FPS
         pg.evaluate(f"renderAt({t})")
-        f = grab(pg)
+        f = post(grab(pg), t, i)
         k = i - (n - nx)
         if k >= 0:                      # closed loop: crossfade into the pre-roll so frame n-1 flows into frame 0
             a = (k + 1) / nx; a = a * a * (3 - 2 * a)
@@ -72,7 +80,7 @@ def render(key, browser):
     ff.stdin.close(); ff.wait()
     pg.close()
     pg = open_page(browser, spec); pg.evaluate(f"renderAt({spec['cover']})")
-    cv2.imwrite(str(OUT / f"{spec['out']}-cover.png"), grab(pg)); pg.close()
+    cv2.imwrite(str(OUT / f"{spec['out']}-cover.png"), post(grab(pg), spec['cover'], 7)); pg.close()
     wav.replace(OUT / f"music-{spec['out']}.wav")
     print(f"{mp4.name}: {L:.2f}s, {n} frames, {mp4.stat().st_size // 1024} KB")
 
