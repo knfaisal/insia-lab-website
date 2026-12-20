@@ -341,3 +341,106 @@ def compose(path, sfx=None, bars=8):
 
 if __name__ == "__main__":
     compose("music2-test.wav")
+
+
+# ---------------------------------------------------------------------------------------------
+# Section-driven arranger (any tempo / length). Used by the paced 18.75 s promo (promo3.html).
+# sections: one role per bar, e.g. ["hook","sting","proof","path","build","drop","drop","drop","product","cta"]
+# ---------------------------------------------------------------------------------------------
+def set_tempo(bpm):
+    global BPM, BEAT, BAR, S16
+    BPM = bpm; BEAT = 60 / bpm; BAR = 4 * BEAT; S16 = BEAT / 4
+
+
+def compose_sections(path, sections, chords, bpm=128, sfx=None):
+    set_tempo(bpm)
+    bars = len(sections); L = bars * BAR
+    N = int((L + 3.0) * SR)
+    drums, bass, music_, fx = (np.zeros((N, 2)) for _ in range(4))
+    kicks = []
+    drop_idx = 0
+    for b, role in enumerate(sections):
+        t0 = b * BAR
+        notes, root = CHORDS[chords[b]]
+        if role == "hook":
+            p = pad([m - 12 for m in notes[:3]] + notes[:2], BAR, 900)
+            p = np.concatenate([p[: int((BAR - 0.35) * SR)], tape_stop(p[int((BAR - 0.35) * SR):], 0.35)])
+            place(music_, p, t0, 0.42)
+            place(fx, impact(1.0), t0, 0.9)
+            place(fx, reverse_swell(0.6), t0 + BAR - 0.6, 0.8)
+        elif role == "sting":
+            place(music_, braam(45), t0, 0.95); place(music_, shimmer(), t0 + BEAT * 0.5, 1.0)
+            place(music_, pad(notes, BAR, 1400), t0, 0.22)
+            place(fx, impact(0.8), t0, 0.8)
+            for s in range(8, 16): place(drums, hat(vel=0.4 + 0.04 * s), t0 + s * S16, 0.7)   # hats creep in
+        else:
+            drop = role == "drop"
+            build = role == "build"
+            cutoff = {"proof": 2400, "path": 3000, "build": None, "drop": 5200, "product": 3800, "cta": 3400}[role]
+            pattern = list(range(0, 16, 2)) if build else [0, 3, 6, 8, 11, 14]
+            for s in pattern:
+                if build and s >= 12: continue                 # silent gap on the last beat of the build
+                c = (900 + 4400 * (s / 15) ** 1.6) if build else cutoff
+                place(music_, chord_stab(notes, S16 * (1.6 if build else 2.6), c), t0 + s * S16, 0.62 if drop else 0.5)
+            if role in ("proof", "path", "product", "cta"):      # keep melody alive between the big moments
+                place(music_, pad(notes, BAR, 2200), t0, 0.16)
+                arp = [notes[i] + 12 for i in (0, 2, 4, 2, 1, 3, 4, 3)]
+                for k, s8 in enumerate(range(0, 16, 2)):
+                    place(music_, chord_stab([arp[k]], S16 * 1.8, 4200, 0.9), t0 + s8 * S16, 0.62)
+            kick_steps = {"proof": [0, 10], "path": [0, 8, 10], "build": [0, 4, 8], "drop": [0, 6, 10, 14], "product": [0, 8, 10], "cta": [0, 8]}[role]
+            for s in kick_steps:
+                place(drums, kick(), t0 + s * S16, 1.0); kicks.append(t0 + s * S16)
+            if not build:
+                place(drums, clap(), t0 + 8 * S16, 0.95)
+                for s in range(16):
+                    vel = 1.0 if s % 4 == 2 else (0.75 if s % 2 == 0 else 0.5)
+                    place(drums, hat(vel=vel), t0 + s * S16, 1.0 if drop else 0.8)
+                if drop:
+                    place(drums, hat(True), t0 + 4 * S16, 0.6); place(drums, hat(True), t0 + 12 * S16, 0.6)
+                seq = [(0, root, root, 6), (6, root, root, 4), (10, root + 12, root, 6)] if drop else [(0, root, root, 8), (10, root, root, 6)]
+                for s, mf, mt, L16 in seq:
+                    place(bass, k808(mf, mt, L16 * S16), t0 + s * S16, 0.75 if drop else 0.42)
+            else:
+                for s in range(8): place(drums, snare(0.35 + 0.06 * s), t0 + s * S16, 1.0)
+                for s in range(8): place(drums, snare(0.8 + 0.04 * s), t0 + BAR / 2 + s * S16 / 2, 1.0)
+                place(fx, riser(BAR - BEAT), t0, 1.0)
+                place(fx, reverse_swell(0.7), t0 + BAR - 0.7, 1.0)
+            if drop:
+                if drop_idx == 0:
+                    place(fx, impact(1.0), t0, 1.0)
+                    lead([(0, 69, 2), (2, 72, 2), (4, 76, 2), (6, 74, 2), (8, 72, 3), (11, 76, 1), (12, 79, 4)], t0, music_)
+                elif drop_idx == 1:
+                    lead([(0, 81, 2), (2, 79, 2), (4, 76, 2), (6, 74, 2), (8, 72, 2), (10, 74, 2), (12, 76, 4)], t0, music_)
+                else:
+                    lead([(0, 69, 2), (2, 72, 2), (4, 76, 2), (6, 79, 2), (8, 81, 4), (12, 79, 2), (14, 76, 2)], t0, music_)
+                    for k in range(6): place(drums, hat(vel=0.6 + 0.07 * k), t0 + 12 * S16 + k * BEAT / 6, 0.9)
+                drop_idx += 1
+            if role == "cta":
+                place(fx, impact(0.7), t0, 0.8)
+                place(fx, riser(BAR), t0, 0.8)
+                place(fx, reverse_swell(0.7), t0 + BAR - 0.7, 0.9)
+
+    t = np.arange(N) / SR
+    sc = np.ones(N)
+    for k in kicks:
+        i = int(k * SR); j = min(N, i + int(0.35 * SR))
+        sc[i:j] = np.minimum(sc[i:j], 1 - 0.65 * np.exp(-(t[i:j] - k) / 0.12))
+    music_ *= sc[:, None]; bass *= np.sqrt(sc)[:, None]
+    d = int(0.011 * SR)
+    music_[d:, 1] = music_[:-d, 1].copy() * 0.92 + music_[d:, 1] * 0.08
+
+    sb = np.zeros((N, 2)); counts = {}
+    for at, kind in (sfx or []):
+        i = counts.get(kind, 0); counts[kind] = i + 1
+        place(sb, extra_sfx(kind, i), at, 1.0)
+
+    wet = reverb(music_ * 0.5 + drums * 0.1 + fx * 0.4 + sb * 0.25, 1.8, 0.5)
+    music_ = hp(music_, 140)
+    mix = drums * 0.62 + bass * 0.3 + music_ * 4.6 + fx * 0.55 + sb * 1.1 + wet * 0.4
+    Ln = int(L * SR)
+    mix[: N - Ln] += mix[Ln:]
+    mix = master(mix[:Ln])
+    wavfile.write(path, SR, (mix * 32767).astype(np.int16))
+    rms = 20 * np.log10(np.sqrt((mix ** 2).mean()) + 1e-9)
+    print(f"music2 sections {path}: {L:.2f}s @ {bpm} BPM, rms {rms:.1f} dBFS")
+    return L

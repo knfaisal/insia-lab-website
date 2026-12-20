@@ -23,6 +23,8 @@ SPECS = {   # page, bars, call-to-action bar, output name, cover time
     "11": dict(page="reel.html?len=11", bars=6, cta=4, out="reel-11s", cover=0.9),
     "promo": dict(page="promo.html", bars=8, cta=6, out="promo-15s", cover=1.35),
     # v2: face-free, 140 BPM trap/future-bass track (music2.py) + camera effects (vfx.py)
+    # v3: paced 18.75 s version (128 BPM, 10 bars); sections and chords come from the page
+    "promo3": dict(page="promo3.html", bars=10, cta=9, out="promo-v3-19s", cover=1.4, music="sections", bar=4 * 60 / 128, crf=18, xf=0.25),
     "promo2": dict(page="promo2.html", bars=8, cta=7, out="promo-v2-14s", cover=1.3, music="music2", bar=4 * 60 / 140, crf=18, xf=0.25),
 }
 VERSIONS = {15: (8, 6), 11: (6, 4)}    # kept for callers of grab_cover
@@ -50,10 +52,13 @@ def render(key, browser):
     wav = OUT / f"_music-{spec['out']}.wav"
     if spec.get("music") == "music2":
         import music2; music2.compose(str(wav), sfx=sfx, bars=bars)
+    elif spec.get("music") == "sections":
+        import music2
+        music2.compose_sections(str(wav), pg.evaluate("window.SECTIONS"), pg.evaluate("window.CHORDS"), pg.evaluate("window.BPM"), sfx=sfx)
     else:
         compose(bars, cta, str(wav), sfx=sfx)
     import vfx
-    post = (lambda f, t, i: vfx.apply(f, t, cues, i)) if spec.get("music") == "music2" else (lambda f, t, i: f)
+    post = (lambda f, t, i: vfx.apply(f, t, cues, i)) if spec.get("music") in ("music2", "sections") else (lambda f, t, i: f)
 
     xf = spec.get("xf", XF); nx = int(xf * FPS)
     pre = []                            # frames at t = -0.5 ... -1/60: what the loop flows back into

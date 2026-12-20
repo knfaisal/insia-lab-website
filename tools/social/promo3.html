@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>INSIA Academy promo v3 (paced)</title>
+<!-- v3: 18.75 s paced version of promo2 (128 BPM, 10 bars, breathing space, no human faces).
+     Bars: 1 hook · 2 logo sting · 3 proof · 4 path · 5 build (8 classes) · 6-8 drop (6 words, 2 beats each) · 9 product · 10 CTA.
+     Original v2 notes follow.
+     13.7 s vertical promo, 140 BPM, 8 bars, no human faces.
+     1 hook (counter + slam) · 2 logo sting · 3 proof (35 papers + paper figures) · 4 build (path, collapse into the drop gap)
+     5-6 DROP (8 full-screen words, one per beat) · 7 product (phone tap) · 8 call to action (link + shine) → seamless loop.
+     window.SFX = sound cues (mixed by music2.py), window.VFX = camera effects applied per frame by render_reel.py
+     (shake, punch, rgb split, glitch slices, flash, zoom blur) on top of grain + vignette.
+     Safe zone: top 220, bottom 450, sides 76 / 100. No em dashes on screen. -->
+<style>
+  :root { --acc:#5B7BFF; --comp:#FFDB47; --ink:#fff; --ink2:#C9CCD8; --muted:#8C91A3; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1080px; height:1920px; background:#000; overflow:hidden; }
+  body { font-family:Calibri, sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; }
+  #stage { position:relative; width:1080px; height:1920px; overflow:hidden; background:#000; }
+  canvas { position:absolute; inset:0; }
+  #bgglow { position:absolute; inset:0; background:
+      radial-gradient(900px 760px at 85% 10%, rgba(91,123,255,.32), transparent 70%),
+      radial-gradient(900px 700px at 10% 95%, rgba(255,219,71,.16), transparent 70%); }
+  .veil { position:absolute; inset:0; background:rgba(0,0,0,.58); }
+  .leak { position:absolute; width:1400px; height:1400px; border-radius:50%; filter:blur(60px); mix-blend-mode:screen; opacity:.0; }
+  .sc { position:absolute; inset:0; opacity:0; }
+  .abs { position:absolute; }
+  em { font-style:normal; color:var(--acc); }
+  .y { color:var(--comp); }
+  .lab { font-size:32px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--comp); }
+
+  /* 1 hook */
+  #A .l1 { left:76px; top:600px; font-size:96px; font-weight:700; color:var(--ink2); }
+  #A .count { left:70px; top:690px; font-size:330px; font-weight:700; line-height:.9; letter-spacing:-.04em; }
+  #A .l2 { left:76px; top:990px; font-size:96px; font-weight:700; color:var(--ink2); }
+  #A .l3 { left:76px; top:1150px; width:920px; font-size:140px; font-weight:700; line-height:.93; color:var(--comp); transform-origin:left center; }
+
+  /* 2 logo sting */
+  #B .mark { left:340px; top:560px; width:400px; height:400px; }
+  #B .mark div { position:absolute; }
+  #B .m1 { left:16px; top:16px; width:122px; height:122px; background:var(--acc); box-shadow:0 0 60px rgba(91,123,255,.8); }
+  #B .m2 { left:154px; top:16px; width:226px; height:364px; background:#fff; clip-path:polygon(0 0, 100% 0, 100% 100%, 45.6% 100%, 45.6% 33.6%, 0 33.6%); }
+  #B .m3 { left:16px; top:154px; width:122px; height:226px; background:#fff; }
+  #B .trail { position:absolute; height:8px; border-radius:8px; background:linear-gradient(90deg, transparent, rgba(255,255,255,.9)); transform-origin:right center; }
+  #B .streak { left:-400px; top:700px; width:420px; height:160px; background:linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); transform:skewX(-20deg); mix-blend-mode:screen; }
+  #B .name { left:0; right:0; top:1030px; text-align:center; font-size:96px; font-weight:700; text-transform:uppercase; white-space:nowrap; }
+  #B .tag { left:0; right:0; top:1160px; text-align:center; font-size:64px; font-weight:700; color:var(--ink2); }
+  #B .tag span { display:inline-block; }
+
+  /* 3 proof */
+  #C .big { left:70px; top:420px; height:330px; overflow:hidden; font-size:340px; font-weight:700; line-height:330px; letter-spacing:-.04em; color:var(--comp); display:flex; }
+  #C .reel { display:flex; flex-direction:column; }
+  #C .reel span { height:330px; }
+  #C .what { left:80px; top:770px; font-size:64px; font-weight:700; line-height:1.05; }
+  #C .fig { left:90px; width:900px; height:380px; background:#fff; border-radius:26px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.7), 0 0 80px rgba(91,123,255,.35); }
+  #C .fig img { width:100%; height:100%; object-fit:contain; padding:20px; }
+  #C .fig span { position:absolute; left:18px; bottom:16px; background:#0B0B12; color:#fff; font-size:28px; font-weight:700; padding:8px 18px; border-radius:999px; }
+
+  /* 4 build: the path */
+  #D .hd { left:76px; top:300px; font-size:100px; font-weight:700; line-height:.96; }
+  #D .line { left:150px; top:600px; width:8px; height:780px; border-radius:8px; background:linear-gradient(180deg, var(--acc), var(--comp)); transform-origin:top; }
+  #D .node { left:114px; width:80px; height:80px; border-radius:50%; background:#0B0D18; border:5px solid var(--acc); display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:700; }
+  #D .node.on { background:var(--comp); color:#111; border-color:var(--comp); box-shadow:0 0 50px rgba(255,219,71,.7); }
+  #D .st { left:236px; width:760px; }
+  #D .st b { display:block; font-size:70px; line-height:1; }
+  #D .st span { display:block; font-size:36px; color:var(--ink2); margin-top:8px; }
+
+  /* 5 build: 8 classes */
+  #X .hd { left:76px; top:420px; font-size:300px; font-weight:700; line-height:.85; color:var(--comp); letter-spacing:-.03em; }
+  #X .hd small { display:block; font-size:84px; color:#fff; letter-spacing:0; margin-top:18px; }
+  #X .dots { left:80px; top:900px; display:flex; gap:26px; }
+  #X .dots i { width:84px; height:84px; border-radius:22px; border:5px solid rgba(255,255,255,.25); display:block; }
+  #X .dots i.on { background:var(--acc); border-color:var(--acc); box-shadow:0 0 40px rgba(91,123,255,.8); }
+  #X .dots i.on:nth-child(8) { background:var(--comp); border-color:var(--comp); box-shadow:0 0 40px rgba(255,219,71,.8); }
+  #X .mid { left:80px; top:1060px; width:900px; font-size:60px; font-weight:700; line-height:1.12; color:var(--ink2); }
+  #X .mid b { color:#fff; }
+
+  /* 5-6 drop words */
+  #E .bg { position:absolute; inset:0; }
+  #E .w { position:absolute; left:0; right:0; top:0; bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; opacity:0; }
+  #E .w b { font-weight:700; line-height:.9; letter-spacing:-.02em; white-space:nowrap; display:block; }
+  #E .w .k { font-size:34px; font-weight:700; letter-spacing:.22em; margin-bottom:36px; }
+
+  /* 7 product */
+  #F .hd { left:76px; right:100px; top:250px; font-size:92px; font-weight:700; line-height:.98; text-align:center; }
+  #F .sub { left:0; right:0; top:362px; text-align:center; font-size:42px; color:var(--ink2); }
+  #F .phone { left:310px; top:500px; width:460px; height:960px; border-radius:66px; background:#0E0F14; padding:16px; box-shadow:0 0 0 3px #2A2C36, 0 50px 120px rgba(0,0,0,.75), 0 0 160px rgba(91,123,255,.35); }
+  #F .screen { position:relative; width:100%; height:100%; border-radius:52px; overflow:hidden; background:#000; }
+  #F .screen img { position:absolute; left:0; top:0; width:100%; height:auto; }
+  #F .notch { position:absolute; left:50%; top:14px; width:120px; height:34px; margin-left:-60px; border-radius:20px; background:#000; z-index:3; }
+  #F .finger { left:0; top:0; width:84px; height:84px; border-radius:50%; background:rgba(255,255,255,.95); box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  #F .ripple { left:0; top:0; width:84px; height:84px; border-radius:50%; border:6px solid var(--comp); }
+
+  /* 8 call to action */
+  #G .mk { left:0; right:0; top:420px; display:flex; justify-content:center; align-items:center; gap:18px; font-size:40px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; }
+  #G .mk svg { width:70px; height:70px; }
+  #G .ask { left:0; right:0; top:560px; text-align:center; font-size:110px; font-weight:700; line-height:.98; }
+  #G .pill { left:50%; top:900px; white-space:nowrap; font-size:88px; font-weight:700; padding:30px 54px; border-radius:999px; background:#fff; color:#0B0B12; overflow:hidden; box-shadow:0 30px 90px rgba(0,0,0,.6), 0 0 120px rgba(255,219,71,.35); }
+  #G .pill em { color:#2442C9; }
+  #G .shine { position:absolute; top:-20px; bottom:-20px; width:140px; background:linear-gradient(90deg, transparent, rgba(255,255,255,.95), transparent); transform:skewX(-20deg); mix-blend-mode:overlay; }
+  #G .meta { left:0; right:0; top:1110px; text-align:center; font-size:44px; color:var(--ink2); }
+  #G .meta b { color:var(--comp); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bgglow"></div>
+  <canvas id="net" width="1080" height="1920"></canvas>
+  <div class="veil"></div>
+  <div class="leak" id="leak1" style="background:radial-gradient(circle, rgba(91,123,255,.55), transparent 60%)"></div>
+  <div class="leak" id="leak2" style="background:radial-gradient(circle, rgba(255,219,71,.45), transparent 60%)"></div>
+
+  <section class="sc" id="A">
+    <p class="abs l1 k" data-t="-1">I watched</p>
+    <p class="abs count k" data-t="-1" id="cnt">1</p>
+    <p class="abs l2 k" data-t="-1">AI tutorials.</p>
+    <p class="abs l3" id="slam">Still can't build one?</p>
+  </section>
+
+  <section class="sc" id="B">
+    <div class="abs trail" id="tr1"></div><div class="abs trail" id="tr2"></div><div class="abs trail" id="tr3"></div>
+    <div class="abs mark" id="mark"><div class="m1" id="m1"></div><div class="m2" id="m2"></div><div class="m3" id="m3"></div></div>
+    <div class="abs streak" id="streak"></div>
+    <p class="abs name" id="bname">INSIA Academy</p>
+    <p class="abs tag" id="btag"><span>Learn</span> <span>AI</span> <span>by</span> <span class="y">building</span> <span class="y">it.</span></p>
+  </section>
+
+  <section class="sc" id="C">
+    <div class="abs big"><div class="reel" id="r1"></div><div class="reel" id="r2"></div></div>
+    <p class="abs what k" data-t="0.55">papers published<br>by <em>INSIA Lab</em></p>
+    <div class="abs fig" data-i="0" style="top:1010px"><img src="../../assets/img/news/ecg-tfr.webp" alt=""><span>ECG analysis</span></div>
+    <div class="abs fig" data-i="1" style="top:1050px"><img src="../../assets/img/news/set-radar-har.webp" alt=""><span>Radar sensing</span></div>
+    <div class="abs fig" data-i="2" style="top:1090px"><img src="../../assets/img/news/bci.webp" alt=""><span>Brain-computer interfaces</span></div>
+  </section>
+
+  <section class="sc" id="D">
+    <h2 class="abs hd k" data-t="0">Your path<br><em>in 3 cohorts.</em></h2>
+    <div class="abs line" id="pline"></div>
+    <div class="abs node" style="top:640px">01</div><div class="abs st" style="top:640px"><b>Neural Foundry</b><span>Deep learning from scratch</span></div>
+    <div class="abs node" style="top:960px">02</div><div class="abs st" style="top:960px"><b>Attention &amp; Beyond</b><span>Transformers and LLMs</span></div>
+    <div class="abs node" style="top:1280px">03</div><div class="abs st" style="top:1280px"><b>Paper Studio</b><span>Write and submit your paper</span></div>
+  </section>
+
+  <section class="sc" id="X">
+    <p class="abs hd k" data-t="0">8<small>classes per cohort</small></p>
+    <div class="abs dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="abs mid k" data-t="0.47">Every class: theory, then<br><b>a lab you build yourself.</b></p>
+  </section>
+
+  <section class="sc" id="E"><div class="bg" id="ebg"></div></section>
+
+  <section class="sc" id="F">
+    <h2 class="abs hd k" data-t="0.1">Shape the <span class="y">first cohort.</span></h2>
+    <p class="abs sub k" data-t="0.3">Take the 2-minute survey</p>
+    <div class="abs phone" id="phone"><div class="screen"><div class="notch"></div>
+      <img id="scrA" src="assets/phone-academy.png" alt=""><img id="scrB" src="assets/phone-survey.png" alt=""></div></div>
+    <div class="abs finger" id="finger"></div><div class="abs ripple" id="ripple"></div>
+  </section>
+
+  <section class="sc" id="G">
+    <div class="abs mk k" data-t="0.2"><svg viewBox="0 0 1000 1000"><rect x="41" y="41" width="305" height="305" fill="#5B7BFF"/><path d="M386 41H949V949H643V346H386Z" fill="#fff"/><rect x="41" y="386" width="305" height="563" fill="#fff"/></svg>INSIA Academy</div>
+    <h2 class="abs ask k" data-t="0.05">Start with a<br><span class="y">2&#8209;minute survey.</span></h2>
+    <p class="abs pill" id="pill"><span>insia-lab.com/<em>join</em></span><i class="shine" id="shine"></i></p>
+    <p class="abs meta k" data-t="0.6"><b>First cohorts</b> now forming</p>
+  </section>
+
+  <canvas id="fx" width="1080" height="1920"></canvas>
+</div>
+<script>
+(() => {
+  const BEAT = 60 / 128, BAR = 4 * BEAT;          /* 18.75 s: 10 bars */
+  const $ = id => document.getElementById(id);
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const eo = x => 1 - Math.pow(1 - x, 3), ei = x => x * x * x;
+  const back = x => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  const SC = [["A", -1, 1], ["B", 1, 2], ["C", 2, 3], ["D", 3, 4], ["X", 4, 5], ["E", 5, 8], ["F", 8, 9], ["G", 9, 99]];
+  window.SECTIONS = ["hook", "sting", "proof", "path", "build", "drop", "drop", "drop", "product", "cta"];
+  window.CHORDS = [0, 1, 2, 0, 3, 0, 1, 2, 1, 3];
+  window.BPM = 128;
+
+  /* ---------- drop: 6 words, 2 beats each (land on the beat, then breathe) ---------- */
+  const WORDS = [["NEURAL NETS", "01 · NEURAL FOUNDRY"], ["ATTENTION", "01 · NEURAL FOUNDRY"], ["TRANSFORMERS", "02 · ATTENTION & BEYOND"],
+                 ["LLMs", "02 · ATTENTION & BEYOND"], ["AI AGENTS", "02 · ATTENTION & BEYOND"], ["YOUR PAPER.", "03 · PAPER STUDIO"]];
+  const PAL = [["#000", "#fff", "#FFDB47"], ["#5B7BFF", "#fff", "#0B0B12"], ["#000", "#FFDB47", "#5B7BFF"],
+               ["#FFDB47", "#0B0B12", "#0B0B12"], ["#000", "#5B7BFF", "#FFDB47"], ["#FFDB47", "#0B0B12", "#0B0B12"]];
+  const MOVE = [0, 2, 3, 4, 6, 7];                 /* entrance style per word */
+  const WD = 2 * BEAT;
+  const mc = document.createElement("canvas").getContext("2d"); mc.font = "700 100px Calibri";
+  $("E").insertAdjacentHTML("beforeend", WORDS.map(([w, k], i) => {
+    const size = Math.min(290, Math.floor(880 / (mc.measureText(w).width / 100)));
+    return `<div class="w" id="w${i}"><span class="k" style="color:${PAL[i][2]}">${k}</span><b style="font-size:${size}px;color:${PAL[i][1]}">${w}</b></div>`; }).join(""));
+  $("r1").innerHTML = "0123".split("").map(d => `<span>${d}</span>`).join("");
+  $("r2").innerHTML = Array.from({ length: 36 }, (_, i) => `<span>${i % 10}</span>`).join("");
+
+  /* ---------- cues ---------- */
+  const SLAM = BEAT * 2, B1 = BAR, C0 = 2 * BAR, D0 = 3 * BAR, X0 = 4 * BAR, W0 = 5 * BAR, F0 = 8 * BAR, G0 = 9 * BAR;
+  const ticks = []; for (let t = 0.0; t < 0.6; t += 0.05) ticks.push([t, "tick"]);
+  const rolls = []; for (let t = C0 + 0.02; t < C0 + 0.78; t += 0.055) rolls.push([t, "tick"]);
+  const dotT = i => X0 + 0.1 + i * (3 * BEAT - 0.2) / 7;
+  window.SFX = [
+    ...ticks, [SLAM, "hit"], [SLAM, "subdrop"], [SLAM + .01, "glitch"], [B1 - 0.17, "whoosh"],
+    [B1 + 0.25, "thump"], [B1 + 0.5, "sparkle"], ...[0, 1, 2, 3, 4].map(i => [B1 + 1.1 + i * 0.12, "pop"]),
+    [C0 - 0.16, "swish"], ...rolls, [C0 + 0.8, "pop"], ...[1, 2, 3].map(b => [C0 + b * BEAT, "swish"]),
+    [D0 - 0.16, "whoosh"], ...[0, 1, 2].map(b => [D0 + b * BEAT + 0.05, "click"]),
+    [X0 - 0.16, "swish"], ...Array.from({ length: 8 }, (_, i) => [dotT(i), "blip"]), [X0 + 3 * BEAT, "zap"],
+    [W0 + 1 * WD, "glitch"], [W0 + 2 * WD, "zap"], [W0 + 4 * WD, "zap"], [W0 + 5 * WD, "hit"],
+    [F0 - 0.16, "whoosh"], [F0 + 1.0, "tap"], [F0 + 1.22, "swish"],
+    [G0, "hit"], [G0 + 0.75, "sparkle"],
+  ];
+  const V = [];
+  for (let i = 0; i < ticks.length; i += 3) V.push([ticks[i][0], "rgb", 0.06, 4]);
+  V.push([SLAM, "shake", 0.34, 26], [SLAM, "rgb", 0.28, 15], [SLAM, "glitch", 0.14, 1], [SLAM, "flash", 0.1, 0.45], [SLAM, "punch", 0.32, 0.07]);
+  V.push([B1 - 0.2, "zoomblur", 0.3, 0.12]);
+  V.push([B1 + 0.25, "shake", 0.26, 16], [B1 + 0.25, "flash", 0.12, 0.5], [B1 + 0.25, "punch", 0.32, 0.06], [B1 + 0.25, "rgb", 0.2, 9]);
+  V.push([C0 + 0.8, "punch", 0.22, 0.05]); [1, 2, 3].forEach(b => V.push([C0 + b * BEAT, "rgb", 0.1, 6], [C0 + b * BEAT, "shake", 0.12, 7]));
+  V.push([X0 + 3 * BEAT, "zoomblur", 0.45, 0.25]);
+  WORDS.forEach((_, i) => { const t = W0 + i * WD;
+    V.push([t, "shake", 0.2, i === 5 ? 24 : 12], [t, "punch", 0.22, 0.05], [t + BEAT, "punch", 0.14, 0.02]);   /* land, then a soft pulse on the off-beat */
+    if (i % 2) V.push([t, "rgb", 0.14, 9]);
+    if (i === 2 || i === 4) V.push([t, "glitch", 0.1, 1]);
+    if (i === 0 || i === 3 || i === 5) V.push([t, "flash", 0.09, 0.45]); });
+  V.push([F0 - 0.2, "zoomblur", 0.3, 0.12], [F0 + 1.0, "punch", 0.15, 0.03]);
+  V.push([G0, "flash", 0.1, 0.4], [G0, "punch", 0.3, 0.06], [G0, "shake", 0.2, 12]);
+  window.VFX = V;
+  const BURSTS = [[SLAM, 540, 1240, 70, "255,219,71"], [B1 + 0.25, 540, 760, 110, "91,123,255"], [B1 + 0.25, 540, 760, 60, "255,255,255"],
+                  [C0 + 0.8, 300, 600, 50, "255,219,71"], [W0, 540, 960, 80, "255,255,255"], [W0 + 3 * WD, 540, 960, 80, "11,11,18"],
+                  [W0 + 5 * WD, 540, 960, 140, "11,11,18"], [G0, 540, 990, 120, "255,219,71"]];
+
+  /* ---------- background network (dim) ---------- */
+  let seed = 3; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const W = 1080, H = 1920, ctx = $("net").getContext("2d"), fctx = $("fx").getContext("2d");
+  const ACC = [91,123,255], COMP = [255,219,71], INK = [255,255,255], rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const SIZES = [5, 7, 8, 8, 8, 7, 5], nodes = [], layers = [];
+  SIZES.forEach((n, li) => { const ids = [], y = H * (0.05 + 0.9 * li / 6); for (let j = 0; j < n; j++) { const x = W * (0.07 + 0.86 * (j + .5) / n) + (li % 2 ? 18 : -18); ids.push(nodes.length); nodes.push({ bx:x, by:y, x, y, ph:rnd()*6.28, glow:0, col:ACC, li }); } layers.push(ids); });
+  let pulses = [], born = [], simT = -1.6, acc = 0, lastBeat = null, flip = 0;
+  const pick = a => a[(rnd() * a.length) | 0];
+  const fire = (f, k) => { const L = nodes[f].li; if (L >= 6 || pulses.length + born.length > 200) return; born.push({ a:f, b:pick(layers[L+1]), t:0, v:.035 + rnd()*.03, k: k == null ? (flip++ % 2) : k }); };
+  function step() { simT += 1/60; acc += 1/60; while (acc > .13) { acc -= .13; fire(pick(layers[0])); }
+    const bt = Math.floor(simT / BEAT); if (bt !== lastBeat) { lastBeat = bt; for (let i = 0; i < 4; i++) { const s = pick(layers[0]); nodes[s].glow = 1; fire(s, i % 2); } }
+    const kept = pulses.filter(p => { p.t += p.v; if (p.t >= 1) { const B = nodes[p.b]; B.glow = 1; B.col = p.k ? COMP : ACC; if (rnd() < .85) fire(p.b, p.k); if (rnd() < .28) fire(p.b, 1 - p.k); return false; } return true; });
+    pulses = kept.concat(born); born = []; nodes.forEach(n => { n.glow *= .93; n.x = n.bx + Math.sin(simT*.8+n.ph)*3; n.y = n.by + Math.cos(simT*.7+n.ph)*4; }); }
+  function drawNet() { ctx.clearRect(0, 0, W, H); ctx.strokeStyle = rgba(INK, .06); ctx.lineWidth = 1; ctx.beginPath();
+    for (let L = 0; L < 6; L++) for (const a of layers[L]) for (const b of layers[L+1]) { ctx.moveTo(nodes[a].x, nodes[a].y); ctx.lineTo(nodes[b].x, nodes[b].y); } ctx.stroke();
+    for (const p of pulses) { const A = nodes[p.a], B = nodes[p.b], t = Math.min(p.t, 1), t0 = Math.max(0, t - .3), c = p.k ? COMP : ACC;
+      const sx = A.x+(B.x-A.x)*t0, sy = A.y+(B.y-A.y)*t0, hx = A.x+(B.x-A.x)*t, hy = A.y+(B.y-A.y)*t, g = ctx.createLinearGradient(sx, sy, hx, hy);
+      g.addColorStop(0, rgba(c, 0)); g.addColorStop(1, rgba(c, .95)); ctx.strokeStyle = g; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(hx, hy); ctx.stroke(); }
+    for (const n of nodes) { if (n.glow > .03) { ctx.fillStyle = rgba(n.col, .25*n.glow); ctx.beginPath(); ctx.arc(n.x, n.y, 7+16*n.glow, 0, 6.283); ctx.fill(); }
+      ctx.fillStyle = n.glow > .06 ? rgba(n.col, .6+.4*n.glow) : rgba(INK, .3); ctx.beginPath(); ctx.arc(n.x, n.y, 4+2*n.glow, 0, 6.283); ctx.fill(); } }
+  const hsh = (a, b) => { let x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+  function drawFx(t) { fctx.clearRect(0, 0, W, H);
+    BURSTS.forEach(([t0, x0, y0, n, col], bi) => { const age = t - t0; if (age < 0 || age > 1.2) return;
+      for (let i = 0; i < n; i++) { const a = hsh(bi, i) * 6.283, sp = 450 + 1200 * hsh(i, bi + 9), k = 3, life = .6 + .55 * hsh(i + 3, bi);
+        if (age > life) continue; const d = (1 - Math.exp(-k * age)) / k, ap = Math.max(0, age - .035), d2 = (1 - Math.exp(-k * ap)) / k;
+        const x = x0 + Math.cos(a) * sp * d, y = y0 + Math.sin(a) * sp * d + 240 * age * age, xp = x0 + Math.cos(a) * sp * d2, yp = y0 + Math.sin(a) * sp * d2 + 240 * ap * ap;
+        fctx.strokeStyle = `rgba(${col},${(1 - age / life) * .95})`; fctx.lineWidth = 2 + 4 * hsh(i, 7) * (1 - age / life); fctx.lineCap = "round";
+        fctx.beginPath(); fctx.moveTo(xp, yp); fctx.lineTo(x, y); fctx.stroke(); } }); }
+
+  /* ---------- motion ---------- */
+  function rise(el, t, at, dur = .36, dy = 70) { const p = clamp((t - at) / dur), e = back(p); el.style.opacity = clamp(p * 2); el.style.transform = `translateY(${(1 - e) * dy}px)`; }
+  function frame(t) {
+    for (const [id, s, e] of SC) {
+      const el = $(id), st = s * BAR, en = e * BAR;
+      if (t < st - .06 || t >= en + .06) { el.style.opacity = 0; continue; }
+      const outP = clamp((t - (en - .06)) / .12);
+      el.style.opacity = 1 - outP;
+      el.querySelectorAll(".k").forEach(k => rise(k, t, st + (+k.dataset.t), .36));
+    }
+    $("leak1").style.opacity = .35 + .25 * Math.sin(t * 1.1); $("leak1").style.transform = `translate(${-300 + 260 * Math.sin(t * .6)}px, ${-500 + 300 * Math.cos(t * .45)}px)`;
+    $("leak2").style.opacity = .25 + .2 * Math.cos(t * .9); $("leak2").style.transform = `translate(${100 + 250 * Math.cos(t * .5)}px, ${900 + 260 * Math.sin(t * .7)}px)`;
+
+    /* 1 hook: counter already rolling at frame 0, slam on beat 2, then a breath */
+    $("cnt").textContent = Math.max(1, Math.round(100 * eo(clamp((t + .35) / 1.0))));
+    const sd = t - SLAM, sl = $("slam"), sp = clamp(sd / .16);
+    sl.style.opacity = sp; sl.style.transform = `scale(${1.5 - .5 * eo(sp)})`;
+    $("A").style.transform = `scale(${1 + .05 * clamp((t + .5) / (BAR + .5))})`;
+
+    /* 2 logo sting */
+    const lp = clamp((t - B1) / .25), le = ei(lp);
+    [["m1", -900, -500], ["m2", 900, -300], ["m3", -700, 800]].forEach(([id, dx, dy], i) => {
+      $(id).style.transform = `translate(${dx * (1 - le)}px, ${dy * (1 - le)}px) rotate(${(1 - le) * (i - 1) * 40}deg)`;
+      const tr = $("tr" + (i + 1)), len = Math.hypot(dx, dy) * (1 - le) * .7, ang = Math.atan2(-dy, -dx);
+      tr.style.opacity = lp > 0 && lp < 1 ? .9 : 0; tr.style.width = len + "px";
+      tr.style.left = (540 + dx * (1 - le) - len) + "px"; tr.style.top = (760 + dy * (1 - le)) + "px"; tr.style.transform = `rotate(${ang}rad)`; });
+    const land = t - (B1 + .25); $("mark").style.transform = `scale(${land > 0 ? 1 + .12 * Math.exp(-land / .09) : 1})`;
+    const sk = clamp((t - (B1 + .5)) / .45); $("streak").style.transform = `translateX(${sk * 1900}px) skewX(-20deg)`; $("streak").style.opacity = sk > 0 && sk < 1 ? 1 : 0;
+    const np = clamp((t - (B1 + .75)) / .36), nm = $("bname"); nm.style.opacity = np; nm.style.letterSpacing = `${.9 - .7 * eo(np)}em`; nm.style.filter = np < 1 ? `blur(${(1 - np) * 12}px)` : "none";
+    $("btag").querySelectorAll("span").forEach((s, i) => { const p = clamp((t - (B1 + 1.1 + i * .12)) / .24); s.style.opacity = p; s.style.transform = `translateY(${(1 - back(p)) * 50}px)`; });
+
+    /* 3 proof */
+    const rp = eo(clamp((t - C0) / .8));
+    $("r1").style.transform = `translateY(${-rp * 3 * 330}px)`; $("r2").style.transform = `translateY(${-rp * 35 * 330}px)`;
+    const bl = rp < 1 ? (1 - rp) * 14 : 0; $("r1").style.filter = $("r2").style.filter = bl > .4 ? `blur(${bl}px)` : "none";
+    $("C").querySelectorAll(".fig").forEach(f => { const i = +f.dataset.i, d = t - (C0 + (i + 1) * BEAT), p = clamp(d / .22);
+      f.style.opacity = d < 0 ? 0 : 1; f.style.zIndex = i;
+      f.style.transform = `translateX(${(1 - eo(p)) * (i % 2 ? -1200 : 1200)}px) rotate(${(i - 1) * 3}deg) scale(${1 + .04 * clamp(d / 1)})`; });
+
+    /* 4 path: line draws, nodes light, then it holds (breathing room) */
+    $("pline").style.transform = `scaleY(${eo(clamp((t - D0) / (3 * BEAT)))})`;
+    $("D").querySelectorAll(".node").forEach((n, i) => n.classList.toggle("on", t >= D0 + i * BEAT + .05));
+    $("D").querySelectorAll(".st").forEach((s, i) => { const p = clamp((t - (D0 + i * BEAT + .05)) / .26); s.style.opacity = p; s.style.transform = `translateX(${(1 - back(p)) * 80}px)`; });
+    $("D").style.transform = `scale(${1 + .05 * clamp((t - D0) / BAR)})`;
+
+    /* 5 build: 8 class tiles fill with the snare roll, then collapse into the silent gap */
+    $("dots").querySelectorAll("i").forEach((d, i) => { const on = t >= dotT(i); d.classList.toggle("on", on); d.style.transform = `scale(${on ? 1 + .25 * Math.exp(-(t - dotT(i)) / .08) : 1})`; });
+    const col = clamp((t - (X0 + 3 * BEAT)) / (BEAT * .9));
+    $("X").style.transform = `scale(${1 + .06 * clamp((t - X0) / (3 * BEAT)) - .9 * ei(col)})`;
+    if (col > 0 && t < W0) $("X").style.opacity = 1 - col;
+
+    /* 6-8 drop: a word every 2 beats; land on the beat, then hold and push */
+    const wi = Math.floor((t - W0) / WD), wt = t - (W0 + wi * WD);
+    for (let i = 0; i < WORDS.length; i++) $("w" + i).style.opacity = i === wi ? 1 : 0;
+    if (wi >= 0 && wi < WORDS.length) {
+      $("ebg").style.background = PAL[wi][0];
+      const w = $("w" + wi), b = w.querySelector("b"), k = w.querySelector(".k"), p = clamp(wt / .22), e = eo(p);
+      k.style.opacity = clamp((wt - .08) / .14);
+      let tf = "", cp = "none"; b.style.letterSpacing = "-.02em";
+      switch (MOVE[wi]) {
+        case 0: tf = `scale(${1.8 - .8 * e})`; break;
+        case 2: tf = `translateY(${(1 - back(p)) * -500}px)`; break;
+        case 3: tf = `scaleY(${3 - 2 * e}) scaleX(${.8 + .2 * e})`; break;
+        case 4: tf = `rotate(${-14 * (1 - e)}deg) scale(${.4 + .6 * back(p)})`; break;
+        case 6: cp = `inset(${50 - 50 * e}% 0 ${50 - 50 * e}% 0)`; break;
+        case 7: tf = `scale(${2.3 - 1.3 * back(p)})`; break;
+      }
+      b.style.transform = tf + ` scale(${1 + .05 * clamp(wt / WD)})`; b.style.clipPath = cp;
+    }
+
+    /* 9 product */
+    const ph = $("phone"), pp = clamp((t - F0) / .45);
+    ph.style.transform = `translateY(${(1 - eo(pp)) * 900}px) rotate(${(1 - eo(pp)) * 10}deg) scale(${1 + .03 * clamp((t - F0) / BAR)})`;
+    const B0 = { x: 310 + 16 + 428 * (195 / 390), y: 500 + 16 + 928 * (594 / 844) };
+    const fp = clamp((t - (F0 + .6)) / .38), fd = t - (F0 + 1.0);
+    const fx = 860 + (B0.x - 860) * eo(fp), fy = 1520 + (B0.y - 1520) * eo(fp);
+    const fin = $("finger"); fin.style.opacity = t > F0 + .55 && t < F0 + 1.18 ? 1 : 0; fin.style.transform = `translate(${fx - 42}px, ${fy - 42}px) scale(${fd > 0 && fd < .15 ? .85 : 1})`;
+    const rp2 = clamp(fd / .5), rip = $("ripple"); rip.style.opacity = fd > 0 ? (1 - rp2) : 0; rip.style.transform = `translate(${B0.x - 42}px, ${B0.y - 42}px) scale(${1 + rp2 * 2.6})`;
+    const sw = clamp((t - (F0 + 1.22)) / .3); $("scrA").style.transform = `translateX(${-eo(sw) * 100}%)`; $("scrB").style.transform = `translateX(${(1 - eo(sw)) * 100}%)`;
+
+    /* 10 call to action: hold long enough to read */
+    const pl = $("pill"), gp = clamp((t - G0) / .28);
+    pl.style.opacity = gp; pl.style.transform = `translateX(-50%) scale(${.5 + .5 * back(gp)})`;
+    const sh = clamp((t - (G0 + .75)) / .5); $("shine").style.left = (-160 + sh * 1100) + "px";
+  }
+  window.renderAt = t => { while (simT < t) step(); drawNet(); drawFx(t); frame(t); return true; };
+  window.ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => 0))]).then(() => true);
+})();
+</script>
+</body>
+</html>
