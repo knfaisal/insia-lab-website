@@ -159,6 +159,9 @@
       const a = answers();
       const row = { submitted: new Date().toISOString() };
       fields.forEach(f => { if (!(f.when && !f.when(a))) row[f.id] = Array.isArray(a[f.id]) ? a[f.id].join(", ") : a[f.id]; });
+      /* channel the visitor came from: insia-lab.com/join?s=wa etc. Stored in the Sheet's "track" column (otherwise unused) */
+      const src = (new URLSearchParams(location.search).get("s") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 20);
+      if (src) row.track = "src:" + src;
       btn.disabled = true; btn.textContent = "Sending…";
       try {
         /* Apps Script can take 5–10 s to answer. Wait at most 3 s, then thank the student;
