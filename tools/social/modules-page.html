@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>INSIA Academy course modules (one page)</title>
+<!-- One-page A4 overview of the three cohorts (content mirrors assets/js/academy.js).
+     ?theme=light|dark. Rendered by tools/social/render_modules.py to a vector PDF and a 300-dpi PNG.
+     No dates or fees (hidden on the site for now). -->
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --paper:#FFFFFF; --card:#F6F7FB; --ink:#0E1020; --ink2:#3B3F52; --muted:#6B7085; --acc:#2442C9; --comp:#B88A00; --rule:#E2E4EE; --chip:#EEF1FF; }
+  :root.dark { --paper:#05060B; --card:#0E1020; --ink:#FFFFFF; --ink2:#C9CCD8; --muted:#8C91A3; --acc:#7B95FF; --comp:#FFDB47; --rule:#23263A; --chip:#151A33; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:794px; height:1123px; background:var(--paper); }
+  body { font-family:Calibri, sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  #page { position:relative; width:794px; height:1123px; overflow:hidden; padding:38px 42px 0; background:
+     radial-gradient(520px 300px at 92% 0%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 70%),
+     radial-gradient(420px 260px at 0% 100%, color-mix(in srgb, var(--comp) 12%, transparent), transparent 70%), var(--paper); }
+  canvas { position:absolute; right:0; top:0; width:380px; height:230px; opacity:.55; }
+  .brand { position:relative; display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.2em; font-size:13px; text-transform:uppercase; }
+  .brand svg { width:30px; height:30px; }
+  .brand small { display:block; font-size:9px; letter-spacing:.16em; color:var(--muted); margin-top:2px; }
+  .brand .tag { margin-left:auto; font-size:10px; letter-spacing:.14em; color:var(--comp); border:1px solid color-mix(in srgb, var(--comp) 55%, transparent); padding:5px 10px; border-radius:999px; }
+  h1 { position:relative; font-size:44px; line-height:.95; letter-spacing:-.02em; margin-top:22px; }
+  h1 em { font-style:normal; color:var(--acc); }
+  .lede { position:relative; font-size:13.5px; line-height:1.4; color:var(--ink2); margin-top:10px; max-width:520px; }
+  .facts { display:grid; grid-template-columns:repeat(4,1fr); margin-top:16px; border:1px solid var(--rule); border-radius:12px; background:color-mix(in srgb, var(--card) 85%, transparent); }
+  .facts div { padding:9px 12px; }
+  .facts div + div { border-left:1px solid var(--rule); }
+  .facts b { display:block; font-size:15px; color:var(--acc); }
+  .facts span { font-size:10.5px; color:var(--ink2); }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; }
+  .co { border:1px solid var(--rule); border-radius:14px; background:var(--card); padding:14px 16px 10px; }
+  .co .lab { font-size:10px; font-weight:700; letter-spacing:.2em; color:var(--comp); text-transform:uppercase; }
+  .co h2 { font-size:23px; line-height:1; margin-top:4px; }
+  .co .sub { font-size:11.5px; color:var(--ink2); margin-top:3px; }
+  .co .for { font-size:10.5px; color:var(--muted); margin-top:6px; padding-bottom:8px; border-bottom:1px solid var(--rule); }
+  .co .for b { color:var(--ink2); }
+  ol { list-style:none; margin-top:4px; }
+  ol li { display:grid; grid-template-columns:24px 1fr; gap:6px; padding:4px 0; border-bottom:1px dashed var(--rule); }
+  ol li:last-child { border-bottom:0; }
+  ol li i { font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--chip); color:var(--acc); font-size:10.5px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  ol li b { display:block; font-size:12.5px; line-height:1.15; }
+  ol li span { display:block; font-size:10.5px; color:var(--ink2); line-height:1.3; margin-top:1px; }
+  .ps { margin-top:14px; border:1px solid var(--rule); border-radius:14px; background:var(--card); padding:14px 16px; }
+  .ps .top { display:flex; align-items:flex-end; gap:16px; }
+  .ps .top > div:first-child { flex:none; white-space:nowrap; }
+  .ps .top p { font-size:11.5px; color:var(--ink2); }
+  .tracks { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:10px; }
+  .tr { border:1px solid var(--rule); border-radius:10px; padding:9px 12px; background:var(--paper); }
+  .tr h3 { font-size:14px; } .tr h3 small { font-size:10.5px; color:var(--comp); margin-left:6px; font-weight:700; letter-spacing:.08em; }
+  .tr li { display:grid; grid-template-columns:52px 1fr; font-size:10.5px; color:var(--ink2); padding:3px 0; border-top:1px dashed var(--rule); }
+  .tr li b { color:var(--ink); font-size:10.5px; }
+  .fin { font-size:10.5px; color:var(--ink2); margin-top:8px; } .fin b { color:var(--ink); }
+  .cta { margin-top:14px; display:grid; grid-template-columns:1fr auto; gap:18px; align-items:center; border-radius:14px; padding:14px 18px; background:var(--ink); color:var(--paper); }
+  :root.dark .cta { background:#FFFFFF; color:#0E1020; }
+  .cta h4 { font-size:20px; line-height:1.05; }
+  .cta h4 em { font-style:normal; color:var(--comp); }
+  :root:not(.dark) .cta h4 em { color:#FFDB47; }
+  :root.dark .cta h4 em { color:#B88A00; }
+  .cta p { font-size:11.5px; margin-top:5px; opacity:.85; }
+  .cta .url { display:inline-block; margin-top:7px; font-size:17px; font-weight:700; background:var(--acc); color:#fff; padding:4px 12px; border-radius:999px; }
+  :root.dark .cta .url { background:#2442C9; }
+  .cta .note { font-size:9.5px; opacity:.7; margin-top:6px; }
+  .cta .qr { background:#fff; padding:6px; border-radius:8px; text-align:center; }
+  .cta .qr img { width:84px; height:84px; image-rendering:pixelated; display:block; }
+  .cta .qr span { display:block; font-size:8.5px; color:#333; margin-top:3px; }
+</style>
+</head>
+<body>
+<div id="page">
+  <canvas id="net" width="760" height="460"></canvas>
+  <div class="brand"><svg viewBox="0 0 1000 1000"><rect x="41" y="41" width="305" height="305" fill="var(--acc)"/><path d="M386 41H949V949H643V346H386Z" fill="currentColor"/><rect x="41" y="386" width="305" height="563" fill="currentColor"/></svg>
+    <div>INSIA Academy<small>Course modules · by INSIA Lab, Dhaka</small></div><span class="tag">First cohorts · now planning</span></div>
+  <h1>Learn AI by <em>building it.</em></h1>
+  <p class="lede">Three hands&#8209;on cohorts, from deep learning foundations to your first research paper. Take them in order, or start where you fit.</p>
+  <div class="facts">
+    <div><b>8 classes</b><span>per cohort, 2 hours each</span></div>
+    <div><b>Every class</b><span>theory, then a lab you build</span></div>
+    <div><b>Small groups</b><span>real models, real data</span></div>
+    <div><b>Certificate</b><span>on completion</span></div>
+  </div>
+
+  <div class="cols">
+    <div class="co">
+      <p class="lab">Cohort 01</p><h2>Neural Foundry</h2><p class="sub">Deep learning from the ground up</p>
+      <p class="for"><b>For:</b> anyone with basic Python, plus a little linear algebra, calculus and probability</p>
+      <ol>
+        <li><i>1</i><div><b>From ML to Deep Learning</b><span>The learning recipe, gradient descent, evaluation metrics</span></div></li>
+        <li><i>2</i><div><b>Neural Networks &amp; Training</b><span>MLPs, backpropagation, optimizers, regularization</span></div></li>
+        <li><i>3</i><div><b>Convolution &amp; CNNs</b><span>Conv layers, ResNet, transfer learning</span></div></li>
+        <li><i>4</i><div><b>Encoder–Decoder Models</b><span>Autoencoders, U-Net, an intro to VAEs</span></div></li>
+        <li><i>5</i><div><b>Attention</b><span>Query, key and value; self-attention from scratch</span></div></li>
+        <li><i>6</i><div><b>Sequence Modelling</b><span>RNN, LSTM, GRU and seq2seq, with attention</span></div></li>
+        <li><i>7</i><div><b>Segmentation &amp; Detection</b><span>U-Net segmentation, IoU and Dice, YOLO overview</span></div></li>
+        <li><i>8</i><div><b>Team Project</b><span>Build, present and get feedback</span></div></li>
+      </ol>
+    </div>
+    <div class="co">
+      <p class="lab">Cohort 02</p><h2>Attention &amp; Beyond</h2><p class="sub">The models behind today's AI</p>
+      <p class="for"><b>For:</b> Cohort 1 graduates, or anyone who can train a CNN or LSTM in PyTorch</p>
+      <ol>
+        <li><i>1</i><div><b>Transformers</b><span>Multi-head attention, encoder and decoder, ViT</span></div></li>
+        <li><i>2</i><div><b>BERT &amp; GPT</b><span>Tokenization, pretraining vs fine-tuning, Hugging Face</span></div></li>
+        <li><i>3</i><div><b>Large Language Models</b><span>Alignment, prompting, LLaMA and DeepSeek</span></div></li>
+        <li><i>4</i><div><b>Efficient Fine-Tuning</b><span>LoRA and QLoRA on a free GPU</span></div></li>
+        <li><i>5</i><div><b>Generative Models &amp; Diffusion</b><span>VAE, GAN, diffusion and Stable Diffusion</span></div></li>
+        <li><i>6</i><div><b>Vision Foundation Models</b><span>SAM and CLIP, zero-shot vision</span></div></li>
+        <li><i>7</i><div><b>RL + AI Agents</b><span>RLHF, RAG and tool-using agents</span></div></li>
+        <li><i>8</i><div><b>Projects &amp; Research Directions</b><span>From project to paper, responsible AI</span></div></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="ps">
+    <div class="top"><div><p class="lab" style="font-size:10px;font-weight:700;letter-spacing:.2em;color:var(--comp);text-transform:uppercase">Cohort 03</p><h2 style="font-size:23px;line-height:1;margin-top:4px">Paper Studio</h2></div>
+      <p>Turn a project into a research paper. Teams of 1–3 meet a mentor every week and work through fixed milestones, from literature review to submission.</p></div>
+    <div class="tracks">
+      <div class="tr"><h3>Conference track<small>1 MONTH</small></h3><ol>
+        <li><b>Week 1</b>Problem, related work, dataset ready</li><li><b>Week 2</b>Baseline reproduced, with results</li>
+        <li><b>Week 3</b>Proposed method, experiments, ablations</li><li><b>Week 4</b>IEEE paper, internal review, submission</li></ol></div>
+      <div class="tr"><h3>Journal track (Q1 / Q2)<small>3 MONTHS</small></h3><ol>
+        <li><b>Month 1</b>Literature review, baseline, research gap</li><li><b>Month 2</b>Method, full experiments, statistics</li>
+        <li><b>Month 3</b>Manuscript, journal choice, submission</li><li><b>You get</b>Manuscript, code repository, reproducibility checklist</li></ol></div>
+    </div>
+    <p class="fin"><b>For:</b> students with an approved Cohort 2 research proposal, or an existing project. Acceptance is decided by the venue's peer review.</p>
+  </div>
+
+  <div class="cta">
+    <div><h4>Help shape the first cohorts. <em>Your call.</em></h4>
+      <p>Tell us what to teach, which days and times suit you, and in person or online. 2 minutes, free.</p>
+      <span class="url">insia-lab.com/join</span>
+      <p class="note">Schedule and fees will be announced when registration opens.</p></div>
+    <div class="qr"><img src="qr-modules.png" alt=""><span>Scan for the survey</span></div>
+  </div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  if (q.get("theme") === "dark") document.documentElement.classList.add("dark");
+  /* small static neural network in the header corner */
+  const cv = document.getElementById("net"), c = cv.getContext("2d"), dark = q.get("theme") === "dark";
+  const A = dark ? "123,149,255" : "36,66,201", B = dark ? "255,219,71" : "184,138,0", I = dark ? "255,255,255" : "14,16,32";
+  let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const L = [4, 6, 7, 6, 4], P = L.map((n, li) => Array.from({ length: n }, (_, j) => [80 + li * 150, 40 + (j + .5) * 380 / n + (li % 2 ? 10 : -10)]));
+  c.lineWidth = 1; c.strokeStyle = `rgba(${I},.08)`; c.beginPath();
+  for (let i = 0; i < L.length - 1; i++) for (const a of P[i]) for (const b of P[i + 1]) { c.moveTo(...a); c.lineTo(...b); } c.stroke();
+  for (let i = 0; i < L.length - 1; i++) for (let k = 0; k < 3; k++) { const a = P[i][(r() * P[i].length) | 0], b = P[i + 1][(r() * P[i + 1].length) | 0], col = k % 2 ? B : A;
+    const g = c.createLinearGradient(...a, ...b); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},.9)`); c.strokeStyle = g; c.lineWidth = 3; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); }
+  P.flat().forEach(([x, y], i) => { const hot = r() < .3, col = r() < .5 ? A : B; if (hot) { c.fillStyle = `rgba(${col},.2)`; c.beginPath(); c.arc(x, y, 14, 0, 6.28); c.fill(); }
+    c.fillStyle = hot ? `rgba(${col},1)` : `rgba(${I},.3)`; c.beginPath(); c.arc(x, y, 5, 0, 6.28); c.fill(); });
+  window.ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => 0))]).then(() => true);
+</script>
+</body>
+</html>

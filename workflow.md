@@ -1,7 +1,7 @@
 # INSIA Lab website: workflow and handover
 
 **Read this first.** It is the handover for any new Claude session working on this project: what the project is, how the owner likes to work, everything done so far, and what is still open.
-**Last updated:** 2026-12-17 (after work-log step 101, cache `v=65`).
+**Last updated:** 2026-12-17 (after work-log step 102, cache `v=65`).
 **More detail:** [design.md](design.md) has the full design history: sections §1–§6q plus a numbered work log (steps 1–92). This file summarises it and adds the working rules.
 
 ---
@@ -36,6 +36,7 @@
 | `join.html` | Short link **insia-lab.com/join** → the survey. Used on every social post and poster |
 | `tools/social/creative.html`, `tools/social/render.py` | Social creatives template + renderer: `python tools/social/render.py [posters\|video]`. Writes to `Social/INSIA-Academy/` |
 | `tools/social/reel.html`, `tools/social/music.py`, `tools/social/render_reel.py` | Beat-synced reels with an original soundtrack: `python tools/social/render_reel.py [15] [11]` (about 4 min). Needs ffmpeg; uses KMPlayer's bundled `ffmpeg.exe` if none is on PATH |
+| `tools/social/modules-page.html`, `tools/social/render_modules.py` | One-page A4 course-modules overview (white and dark, vector PDF + PNG) into `Social/INSIA-Academy/survey-form-final/`. Update its class list if `academy.js` changes |
 | `tools/social/survey-poster.html`, `tools/social/render_survey.py` | Survey-launch posters + the link-preview card (`assets/img/og/survey-1200x630.jpg`): `python tools/social/render_survey.py`. Copy kit: `Social/INSIA-Academy/survey/survey-launch-kit.md` |
 | `tools/social/promo3.html` | **Main promo v3** (18.75 s, paced, 128 BPM): `python tools/social/render_reel.py promo3` (about 3.5 min). Scenes, chords and tempo are set in the page (`SECTIONS`, `CHORDS`, `BPM`) |
 | `tools/social/promo2.html`, `tools/social/music2.py`, `tools/social/vfx.py` | Promo v2 (fast cut): no faces, hype 140 BPM track, sound design and camera effects: `python tools/social/render_reel.py promo2` (about 3 min) |
@@ -67,7 +68,7 @@
    ```bash
    grep -rl "v=65" --include=*.html . | grep -v -e Theme -e screenshots -e "New Members" -e "Course AAI" | xargs sed -i 's/?v=65/?v=66/g'
    ```
-4. **Log it** in design.md: a new work-log row `| 102 | | **Owner: …** what changed. Cache v=… |` after the last row (rows sit around line 230), plus a § section for anything big.
+4. **Log it** in design.md: a new work-log row `| 103 | | **Owner: …** what changed. Cache v=… |` after the last row (rows sit around line 230), plus a § section for anything big.
 5. **Commit** with a short message ending in
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
 6. **Push:** `git pull --rebase -q && git push -q`. Always pull first, because GitHub sometimes auto-commits `CNAME`. The internet here sometimes drops; retry in a loop, or in the background.
@@ -145,6 +146,7 @@ The owner's requests, close to their words, and what was done. Earlier sessions 
 | 19 | Sent the web-app `/exec` URL | Connected `ENDPOINT`; 3 test rows sent and confirmed by the owner ("rows are there"); send-speed fix | 91–92 |
 | 20 | "Make a workflow.md … so another Claude session can continue" | This file | 93 |
 | 21 | "Neural Foundry 1–4 good; 5th attention, 6th sequence modelling, 7th segmentation, 8th project … survey too redundant, 2 pages, don't ask what money they want, but give the necessary information" | Classes reordered; survey cut to 2 pages with an info strip; fee question removed | 94 |
+| 29 | "Where is the 19 second video, give me a subfolder, submission ready" / "Submission ready folder for survey form" / "Give white versions also" / "Course module also in one page" | `registration-video-final/` and `survey-form-final/` folders, white posters, one-page course modules (A4, white and dark) | 102 |
 | 28 | "This video will be used for registration. For now a poster and link with amazing copywriting for post and WhatsApp msg to deliver the survey" | Survey posters, link previews, per-channel tracked links, a full EN/বাংলা copy kit and a launch plan | 101 |
 | 27 | "Great, use it" → "too fast, let it be 18-20 sec, a little slow with breathing space" | Paced 18.75 s promo v3 with a new build bar and slower drop | 100 |
 | 26 | "No human face … use other animation, hook, intros … mediocre music, no visual and audio effects that capture the audience" | Face-free promo v2 with a new produced-sounding track, glitch/shake/flash camera effects, logo sting and a beat-drop word sequence | 99 |
@@ -177,7 +179,7 @@ The owner's requests, close to their words, and what was done. Earlier sessions 
     1. About you: name, email, WhatsApp, institution, stage, department, Python/AI experience, computer
     2. Your plan: cohorts (with what/for-whom text), main goal, in person / online / either, days, times, start, likelihood 1–5, how heard, comments, consent
   - **No money question:** the owner doesn't want to ask what fee students want, or show prices yet. An info strip at the top says what each cohort gives, and that the schedule and fees will be shared later.
-  - **Channel tracking:** links like `insia-lab.com/join?s=wa` save `src:wa` in the Sheet's `track` column. Codes: wa, dm, cr, st, fb, ig, li, em, qr.
+  - **Channel tracking:** links like `insia-lab.com/join?s=wa` save `src:wa` in the Sheet's `track` column. Codes: wa, dm, cr, st, fb, ig, li, em, qr, mod (course-modules page QR).
   - Field ids reuse the Sheet's existing columns. Columns such as `fee`, `topics`, `hours` stay empty for new answers. `ml` now means overall Python/AI experience.
   - Includes a honeypot field, draft autosave and a 3-second thank-you.
   - Only the owner can open the Sheet. Claude cannot see the answers unless the owner shares or exports them.
