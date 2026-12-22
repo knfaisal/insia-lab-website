@@ -269,6 +269,10 @@ window.INSIA = {
           links: ["https://scholar.google.com/citations?user=xcKfK9sAAAAJ"] },
         { name: "Tahiya Iffat Majumder", photo: "assets/img/team/tahiya-iffat-majumder.webp",
           links: ["https://www.linkedin.com/in/tahiyamajumder", "https://scholar.google.com/citations?user=ku8NozUAAAAJ", "https://www.researchgate.net/profile/Tahiya-Majumder"] },
+        { name: "Tasfia Rahman Priyota", photo: "assets/img/team/tasfia-rahman-priyota.webp",
+          links: ["https://www.linkedin.com/in/tasfia-rahman-priyota-425876392", "https://scholar.google.com/citations?user=Xmd-q0cAAAAJ"] },
+        { name: "Nusaiba Ahmed Naisha", photo: "assets/img/team/nusaiba-ahmed-naisha.webp",
+          links: ["https://www.linkedin.com/in/nusaiba-ahmed-naisha-56b909444", "https://scholar.google.com/citations?user=AqaAnisAAAAJ", "https://www.researchgate.net/profile/Nusaiba-Ahmed-Naisha"] },
       ]},
       { level: 2, people: [
         { name: "Mayesha Muntaha Rahman", photo: "assets/img/team/mayesha-muntaha-rahman.webp",

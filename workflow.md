@@ -1,7 +1,7 @@
 # INSIA Lab website: workflow and handover
 
 **Read this first.** It is the handover for any new Claude session working on this project: what the project is, how the owner likes to work, everything done so far, and what is still open.
-**Last updated:** 2026-12-17 (after work-log step 102, cache `v=65`).
+**Last updated:** 2026-12-17 (after work-log step 103, cache `v=66`).
 **More detail:** [design.md](design.md) has the full design history: sections §1–§6q plus a numbered work log (steps 1–92). This file summarises it and adds the working rules.
 
 ---
@@ -64,17 +64,17 @@
 1. **Edit** the files. Use Python or `sed` (Bash) for scripted edits, or the Edit tool. **Never PowerShell `Get-Content`/`Set-Content`**: it once re-encoded UTF-8 as cp1252 and garbled `–`, `·` and `৳` (work log step 28).
 2. **Check it in the browser pane.** Start `preview_start` with name `insia-site`, open `http://localhost:8080/<page>.html`, and check desktop (1280×900) and phone (`resize_window` preset `mobile`, no horizontal overflow). Reset with preset `desktop` afterwards.
    - Screenshot tip: `.reveal` elements fade in and look dim. Add class `in` and `transition:none` before taking screenshots. In an emulated viewport, scroll with `scrollTo` after setting `document.documentElement.style.scrollBehavior='auto'`.
-3. **Bump the cache version** whenever CSS or JS changes. Every HTML page loads `?v=N`; it is now **65**.
+3. **Bump the cache version** whenever CSS or JS changes. Every HTML page loads `?v=N`; it is now **66**.
    ```bash
-   grep -rl "v=65" --include=*.html . | grep -v -e Theme -e screenshots -e "New Members" -e "Course AAI" | xargs sed -i 's/?v=65/?v=66/g'
+   grep -rl "v=66" --include=*.html . | grep -v -e Theme -e screenshots -e "New Members" -e "Course AAI" | xargs sed -i 's/?v=66/?v=67/g'
    ```
-4. **Log it** in design.md: a new work-log row `| 103 | | **Owner: …** what changed. Cache v=… |` after the last row (rows sit around line 230), plus a § section for anything big.
+4. **Log it** in design.md: a new work-log row `| 104 | | **Owner: …** what changed. Cache v=… |` after the last row (rows sit around line 230), plus a § section for anything big.
 5. **Commit** with a short message ending in
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
 6. **Push:** `git pull --rebase -q && git push -q`. Always pull first, because GitHub sometimes auto-commits `CNAME`. The internet here sometimes drops; retry in a loop, or in the background.
 7. **Wait for live**, then tell the owner it is live:
    ```bash
-   for i in $(seq 1 30); do curl -s "https://www.insia-lab.com/team.html?x=$RANDOM" | grep -q "v=66" && { echo LIVE; break; }; sleep 10; done
+   for i in $(seq 1 30); do curl -s "https://www.insia-lab.com/team.html?x=$RANDOM" | grep -q "v=67" && { echo LIVE; break; }; sleep 10; done
    ```
    (Use background runs or loops. Foreground `sleep` chains get blocked.)
 
