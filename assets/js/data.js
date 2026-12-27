@@ -214,12 +214,10 @@ window.INSIA = {
         links: ["https://scholar.google.com/citations?user=pcdcpHcAAAAJ&hl=en", "https://www.linkedin.com/in/rishi-raj-sharma-96b906a4/", "https://orcid.org/0000-0001-6835-003X"] }, */
     ],
     groups: [
-      { title: "Research Assistant", people: [
+      { title: "Graduate Lab Members", people: [
         { name: "Sadman Rahman", now: "Research Assistant, Co-Founder · M.Sc. EEE (BUET) · B.Sc. EEE (MIST)",
           photo: "assets/img/team/sadman-rahman.webp",
           links: ["https://www.linkedin.com/in/sadman-rahman-2412b0339/", "https://www.facebook.com/sadman.rahman.950583", "https://sdmrnwashere.github.io/", "https://scholar.google.com/citations?user=nHt79bkAAAAJ&hl=en"] },
-      ]},
-      { title: "Graduate Lab Members", people: [
         { name: "Irtiza Mohtasim", now: "Assistant Engineer @ Grameen Shakti", photo: "assets/img/team/irtiza-mohtasim.webp",
           links: ["https://www.linkedin.com/in/irtiza-mohtasim-400401248/", "https://www.facebook.com/irtizamohtasim.cim/"] },
         { name: "Zakia Sultana Simin", now: "Lecturer @ Prime University · M.Sc. (IICT) @ BUET, ongoing", photo: "assets/img/team/zakia-sultana-simin.webp",
@@ -232,12 +230,14 @@ window.INSIA = {
           links: ["https://www.linkedin.com/in/siam-rahman-540527316/", "https://scholar.google.com/citations?user=DiUZBuoAAAAJ&hl=en"] },
         { name: "Pretom Das", now: "M.Sc. (EEE) student @ BUET · Research Assistant @ MIST", photo: "assets/img/team/pretom-das.webp",
           links: ["https://pretomdas.vercel.app/", "https://scholar.google.com/citations?user=cOyG-1MAAAAJ&hl=en"] },
+        { name: "Saiba Aabira", photo: "assets/img/team/saiba-aabira.webp",
+          links: ["https://www.linkedin.com/in/saiba-aabira-99a3aa314/", "https://www.facebook.com/saiba.aabira", "https://scholar.google.com/citations?user=d-qiK9AAAAAJ&hl=en"] },
       ]},
       /* Undergraduates in rows by MIST level (academic year): Level 4, then 3, then 2.
          No sub-headings; each card carries a small level badge. Each row is in join order. */
       { title: "Undergraduate Lab Members", rows: [
       { level: 4, people: [
-        { name: "Mehedi Omio", photo: "assets/img/team/mehedi-omio.webp",
+        { name: "Md. Mehedi Hasan Bhuiyan", photo: "assets/img/team/mehedi-omio.webp",
           links: ["https://www.linkedin.com/in/mdmehedihasanbhuiyan/", "https://scholar.google.com/citations?hl=en&user=FedkYBAAAAAJ", "http://www.researchgate.net/profile/Md-Mehedi-Hasan-Bhuiyan-2", "https://www.facebook.com/mehediamio00"] },
         { name: "Mahdia Binte Maksud", photo: "assets/img/team/mahdia-binte-maksud.webp",
           links: ["https://www.linkedin.com/in/mahdia-binte-maksud-b50575365"] },
@@ -296,8 +296,6 @@ window.INSIA = {
       ]},
       ]},
       { title: "Alumni", people: [
-        { name: "Saiba Aabira", photo: "assets/img/team/saiba-aabira.webp",
-          links: ["https://www.linkedin.com/in/saiba-aabira-99a3aa314/", "https://www.facebook.com/saiba.aabira", "https://scholar.google.com/citations?user=d-qiK9AAAAAJ&hl=en"] },
         { name: "Arshean Subah", now: "M.Sc. (EEE) student @ BUET", photo: "assets/img/team/arshean-subah.webp",
           links: ["https://www.linkedin.com/in/arshean-subah-34587825b/", "https://www.facebook.com/arshean"] },
         { name: "Md. Raisul Islam", photo: "assets/img/team/raisul-islam-ratul.webp", now: "Management Trainee Officer @ EPIC Group",
@@ -361,7 +359,7 @@ window.INSIA = {
   D.team.mentors.forEach(m => { m.bio = bios[m.name] || ""; });
 
   /* Role line on each member card (blue, under the name) */
-  const roles = { "Research Assistant": "Research Assistant", "Graduate Lab Members": "Graduate Researcher",
+  const roles = { "Graduate Lab Members": "Graduate Researcher",
                   "Undergraduate Lab Members": "Undergraduate Researcher", "Alumni": "Alumni" };
   D.team.groups.forEach(g => (g.rows ? g.rows.flatMap(r => r.people) : g.people).forEach(p => { p.role = p.role || roles[g.title] || ""; }));
   /* Alumni: add `now: "PhD student @ …"` to a person in team.groups above to show where they went next. */
