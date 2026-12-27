@@ -240,6 +240,7 @@ CNAME                                 www.insia-lab.com
 | 103 | 2026-12-22 | **Owner: add Level 3 students Tasfia Rahman Priyota and Nusaiba Ahmed Naisha.** Added at the end of the Level 3 row (now 10) with photos (720×900 WebP crops, matched to names by the order sent) and cleaned links. Cache v=66. |
 | 104 | 2026-12-27 | **Owner: Omio is now "Md. Mehedi Hasan Bhuiyan"; Aabira and Sadman are graduate lab members.** Name changed on the Level 4 card (photo file and published author names unchanged). Sadman Rahman moved to the front of Graduate Lab Members with his description kept, and the now-empty Research Assistant section removed; Saiba Aabira moved from Alumni to the end of Graduate Lab Members (now 8; Alumni 6). Cache v=67. |
 | 105 | 2026-12-27 | **Owner: Sadman, Pretom, Siam, Simin and Aabira are Lecturers in EEE, MIST.** Added as the first line of each card; replaces Simin's "Lecturer @ Prime University" and Pretom's "Research Assistant @ MIST". Degrees and Sadman's lab roles kept. Cache v=68. |
+| 106 | 2026-12-27 | **Owner: liked the photo cards on ieeensusb.org/panels; previewed locally first, then "Publish it".** v19 Team photo cards (own code, end of `style.css` + `card()` in `main.js`): photo fills a 3:4 rounded card with the name on it; on hover or keyboard focus the photo zooms, a dark fade rises, the name moves up and the role lines and round link buttons slide in. Phones have no hover, so a card gets `.open` while it is near mid-screen (IntersectionObserver). Reduced motion respected. Mentor block unchanged. Cache v=69. |
 
 ---
 

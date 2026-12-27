@@ -1,7 +1,7 @@
 # INSIA Lab website: workflow and handover
 
 **Read this first.** It is the handover for any new Claude session working on this project: what the project is, how the owner likes to work, everything done so far, and what is still open.
-**Last updated:** 2026-12-27 (after work-log step 105, cache `v=68`).
+**Last updated:** 2026-12-27 (after work-log step 106, cache `v=69`).
 **More detail:** [design.md](design.md) has the full design history: sections §1–§6q plus a numbered work log (steps 1–92). This file summarises it and adds the working rules.
 
 ---
@@ -64,17 +64,17 @@
 1. **Edit** the files. Use Python or `sed` (Bash) for scripted edits, or the Edit tool. **Never PowerShell `Get-Content`/`Set-Content`**: it once re-encoded UTF-8 as cp1252 and garbled `–`, `·` and `৳` (work log step 28).
 2. **Check it in the browser pane.** Start `preview_start` with name `insia-site`, open `http://localhost:8080/<page>.html`, and check desktop (1280×900) and phone (`resize_window` preset `mobile`, no horizontal overflow). Reset with preset `desktop` afterwards.
    - Screenshot tip: `.reveal` elements fade in and look dim. Add class `in` and `transition:none` before taking screenshots. In an emulated viewport, scroll with `scrollTo` after setting `document.documentElement.style.scrollBehavior='auto'`.
-3. **Bump the cache version** whenever CSS or JS changes. Every HTML page loads `?v=N`; it is now **68**.
+3. **Bump the cache version** whenever CSS or JS changes. Every HTML page loads `?v=N`; it is now **69**.
    ```bash
-   grep -rl "v=68" --include=*.html . | grep -v -e Theme -e screenshots -e "New Members" -e "Course AAI" | xargs sed -i 's/?v=68/?v=69/g'
+   grep -rl "v=69" --include=*.html . | grep -v -e Theme -e screenshots -e "New Members" -e "Course AAI" | xargs sed -i 's/?v=69/?v=70/g'
    ```
-4. **Log it** in design.md: a new work-log row `| 106 | | **Owner: …** what changed. Cache v=… |` after the last row (rows sit around line 230), plus a § section for anything big.
+4. **Log it** in design.md: a new work-log row `| 107 | | **Owner: …** what changed. Cache v=… |` after the last row (rows sit around line 230), plus a § section for anything big.
 5. **Commit** with a short message ending in
    `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`
 6. **Push:** `git pull --rebase -q && git push -q`. Always pull first, because GitHub sometimes auto-commits `CNAME`. The internet here sometimes drops; retry in a loop, or in the background.
 7. **Wait for live**, then tell the owner it is live:
    ```bash
-   for i in $(seq 1 30); do curl -s "https://www.insia-lab.com/team.html?x=$RANDOM" | grep -q "v=68" && { echo LIVE; break; }; sleep 10; done
+   for i in $(seq 1 30); do curl -s "https://www.insia-lab.com/team.html?x=$RANDOM" | grep -q "v=69" && { echo LIVE; break; }; sleep 10; done
    ```
    (Use background runs or loops. Foreground `sleep` chains get blocked.)
 
@@ -146,6 +146,7 @@ The owner's requests, close to their words, and what was done. Earlier sessions 
 | 19 | Sent the web-app `/exec` URL | Connected `ENDPOINT`; 3 test rows sent and confirmed by the owner ("rows are there"); send-speed fix | 91–92 |
 | 20 | "Make a workflow.md … so another Claude session can continue" | This file | 93 |
 | 21 | "Neural Foundry 1–4 good; 5th attention, 6th sequence modelling, 7th segmentation, 8th project … survey too redundant, 2 pages, don't ask what money they want, but give the necessary information" | Classes reordered; survey cut to 2 pages with an info strip; fee question removed | 94 |
+| 33 | "I really liked their image showing idea with animations (ieeensusb.org/panels). Do it for me, don't push, first let me see" → "Publish it" | Animated full-photo team cards | 106 |
 | 32 | "Sadman, Pretom, Siam, Simin, Aabira: Lecturer in EEE, MIST" | Role added as the first line of the five cards | 105 |
 | 31 | "Omio name changed: Md. Mehedi Hasan Bhuiyan / Aabira graduate lab member / Sadman also graduate lab member" | Name updated; both moved to Graduate Lab Members; Research Assistant section removed | 104 |
 | 30 | "Update website: Level 3 Students" (Tasfia Rahman Priyota, Nusaiba Ahmed Naisha) | Both added to the Level 3 row | 103 |

@@ -261,9 +261,10 @@ if (location.protocol === "http:" && /(^|\.)insia-lab\.com$/.test(location.hostn
       const card = (p, i, level) => `<article class="person reveal" style="--i:${i % 4}">
             <div class="photo">${p.photo ? `<img src="${p.photo}" alt="${esc(p.name)}" loading="lazy">` : `<span class="initials" aria-hidden="true">${esc(initials(p.name))}</span>`}${level ? `<span class="lvl lvl-${level}">Level ${level}</span>` : ""}</div>
             <div class="person-body"><h3>${esc(p.name)}</h3>
-              ${p.now ? `<span class="person-now">${p.now.split(" · ").map(esc).join("<br>")}</span>` : ""}
-              ${p.note ? `<p>${esc(p.note)}</p>` : ""}</div>
-            <div class="socials">${soc(p.links)}</div></article>`;
+              <div class="person-more"><div>
+                ${p.now ? `<span class="person-now">${p.now.split(" · ").map(esc).join("<br>")}</span>` : ""}
+                ${p.note ? `<p>${esc(p.note)}</p>` : ""}
+                <div class="socials">${soc(p.links)}</div></div></div></div></article>`;
       const groups = D.team.groups.map(g => {
         const [a, ...rest] = g.title.split(" ");
         const head = rest.length ? `${a} <em>${rest.join(" ")}</em>` : `<em>${a}</em>`;
@@ -280,6 +281,11 @@ if (location.protocol === "http:" && /(^|\.)insia-lab\.com$/.test(location.hostn
             <span class="ach-people">${boldPI(a.people)}</span></div></li>`).join("")}</ol>`) : "";
       el.innerHTML = mentorsSec + groups + ach;
       observe(el);
+      // v19: phones have no hover, so a card opens while it is near the middle of the screen
+      if (matchMedia("(hover: none)").matches) {
+        const mid = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("open", e.isIntersecting)), { rootMargin: "-42% 0px -42% 0px" });
+        $$(".person", el).forEach(c => mid.observe(c));
+      }
     },
   };
   window.INSIA_RENDER = R;

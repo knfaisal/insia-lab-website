@@ -1097,3 +1097,37 @@ textarea.sv-input { resize: vertical; min-height: 84px; }
 @media (min-width: 761px) {
   .acad-hero::after { background: linear-gradient(90deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 94%, transparent) 44%, color-mix(in srgb, var(--paper) 40%, transparent) 64%, transparent 80%); }
 }
+
+/* =========================================================
+   v19 Team photo cards: the photo fills the card with the name on it; on hover, keyboard
+   focus or (phones) mid-screen `.open`, the name rises and the role and links slide up.
+   Text sits on a dark fade in both themes, so its colours are fixed light tones.
+   ========================================================= */
+.person { position: relative; display: block; aspect-ratio: 3 / 4; border: 0; border-radius: 28px; overflow: hidden; isolation: isolate; background: var(--paper-2); box-shadow: 0 14px 34px -20px rgba(0, 0, 0, .55); }
+.person .photo { position: absolute; inset: 0; aspect-ratio: auto; border: 0; border-radius: inherit; }
+.person .photo img { filter: none; transition: transform .9s var(--ease-smooth); }
+.person::before, .person::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; }
+.person::before { background: linear-gradient(to top, rgba(0, 0, 0, .82), rgba(0, 0, 0, .3) 26%, transparent 46%); }
+.person::after { background: linear-gradient(to top, rgba(0, 0, 0, .86) 8%, rgba(0, 0, 0, .55) 42%, transparent 78%); opacity: 0; transition: opacity .5s var(--ease-smooth); }
+.person-body { position: absolute; inset: auto 0 0; z-index: 2; padding: 0 16px 20px; text-align: center; }
+.person h3 { margin: 0; color: #fff; font-size: 1.25rem; line-height: 1.2; text-wrap: balance; text-shadow: 0 1px 10px rgba(0, 0, 0, .55); }
+.person .photo .lvl { top: 16px; left: 16px; }
+.person-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .55s var(--ease-smooth); }
+.person-more > div { min-height: 0; overflow: hidden; pointer-events: none; }
+.person .person-now, .person .socials, .person-more p { opacity: 0; transform: translateY(16px); transition: opacity .3s, transform .5s var(--ease-smooth); }
+.person .person-now { margin: 0; padding-top: 8px; font-size: .9rem; color: color-mix(in srgb, var(--blue) 45%, #fff); }
+.person-more p { color: #fff; }
+.person .socials { justify-content: center; gap: 8px; min-height: 0; margin: 0; padding: 12px 0 2px; border: 0; background: none; }
+.person .socials a { width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 50%; color: #fff; background: rgba(255, 255, 255, .16); transition: background .25s, transform .25s; }
+.person .socials a:hover, .person .socials a:focus-visible { color: #fff; background: var(--blue); transform: translateY(-2px); }
+.person:is(:hover, :focus-within, .open)::after { opacity: 1; }
+.person:is(:hover, :focus-within, .open) .photo img { transform: scale(1.07); }
+.person:is(:hover, :focus-within, .open) .person-more { grid-template-rows: 1fr; }
+.person:is(:hover, :focus-within, .open) .person-more > div { pointer-events: auto; }
+.person:is(:hover, :focus-within, .open) :is(.person-now, .socials, .person-more p) { opacity: 1; transform: none; }
+.person:is(:hover, :focus-within, .open) .person-now { transition-delay: .08s; }
+.person:is(:hover, :focus-within, .open) .socials { transition-delay: .16s; }
+@media (prefers-reduced-motion: reduce) {
+  .person .photo img, .person::after, .person-more, .person .person-now, .person .socials { transition: none !important; }
+  .person:is(:hover, :focus-within, .open) .photo img { transform: none; }
+}
